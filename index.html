@@ -1,0 +1,1882 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EduPilot — Gestion scolaire</title><script src="https://cdn.tailwindcss.com/3.4.17"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script><script src="./vendor/qr/qrcode.min.js"></script><script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="./vendor/pdf/jspdf.umd.min.js"></script><script src="./vendor/pdf/jspdf.plugin.autotable.min.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script><style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root{
+  --primary:#304b64;--secondary:#176d98;--accent:#72c3e5;--background:#e7edf4;
+  --surface:#fff;--ink:#23384d;--line:#d6e0ea;--muted:#52667c;
+  --toolbar:#f3f7fb;--hover:#edf5fb;--sidebar-width:216px;
+}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--background);color:var(--ink)}
+body.dark{
+  --surface:#18283a;--ink:#e2eaf3;--line:#3d5067;--muted:#afc1d4;
+  --toolbar:#213348;--hover:#253b51;--background:#101b28;
+}
+.text-slate-500{color:var(--muted)!important}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:5px}
+.field{
+  width:100%;min-height:36px;padding:7px 10px;border:1px solid var(--line);border-radius:4px;
+  background:var(--surface);color:var(--ink);
+}
+.field::placeholder{color:var(--muted);opacity:1}
+.primary{background:var(--secondary);color:#fff}
+.primary:hover{filter:brightness(.9)}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.5}
+button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:2px solid var(--secondary);outline-offset:2px;
+}
+#sidebar{width:var(--sidebar-width);background:var(--primary)}
+.sidebar-brand{
+  display:flex;align-items:center;justify-content:center;height:64px;padding:4px 8px;
+  flex-shrink:0;background:var(--surface);color:var(--ink);border-bottom:1px solid var(--line);
+}
+.sidebar-brand i{color:var(--secondary)}
+.sidebar-brand img{display:block;width:100%;height:100%;object-fit:contain}
+.sidebar-brand [hidden],.mobile-brand [hidden],.settings-logo-preview [hidden],#headTitle[hidden]{display:none}
+body.dark .sidebar-brand i{color:var(--accent)}
+#nav{padding:8px 0 14px}
+.nav-group-title{
+  margin:10px 0 3px;padding:7px 16px;color:#f0f6fc;background:#0002;
+  font-size:10px;font-weight:700;letter-spacing:.055em;text-transform:uppercase;
+}
+.nav{min-height:33px;padding:6px 12px 6px 16px;color:#e1eaf4;font-size:12px;font-weight:500}
+.nav i{flex:0 0 16px;color:#bacde0}
+.nav:hover,.nav.active{background:#ffffff19;color:#fff}
+.nav.active{box-shadow:inset 3px 0 var(--accent);font-weight:700}
+.nav.active i{color:var(--accent)}
+#nav button:focus-visible{outline-color:var(--accent);outline-offset:-2px}
+.app-header{display:flex;align-items:center;gap:8px;height:64px;background:var(--surface);border-bottom:1px solid var(--line)}
+.mobile-brand,#mobileNav{display:none}
+.app-header button:hover,.row-actions button:hover,.register-pager button:not(:disabled):hover{
+  background:var(--hover);
+}
+#year{max-width:140px}
+#content{padding:20px 24px 32px}
+.page-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.page-heading h1{font-size:22px;line-height:1.25;font-weight:700;overflow-wrap:anywhere}
+.page-actions{display:flex;flex-wrap:wrap;gap:6px}
+.register-filters{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:8px 12px;
+  padding:11px 12px;background:var(--toolbar);border-bottom:1px solid var(--line);
+}
+.register-filters label{min-width:0;color:var(--muted);font-size:11px;font-weight:600}
+.register-filters .field{display:block;margin-top:4px;font-size:12px;font-weight:400}
+.register-search{position:relative}
+.register-search i{position:absolute;left:10px;top:12px;color:var(--muted);pointer-events:none}
+.register-search input{padding-left:29px}
+.register-pager{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;
+  color:var(--muted);font-size:12px;border-bottom:1px solid var(--line);
+}
+.register-pager button{width:30px;height:28px;border:1px solid var(--line);border-radius:4px;color:var(--ink)}
+table{border-collapse:collapse}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--toolbar);color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+th button{font:inherit;text-transform:inherit}
+td{font-size:12px}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--hover)}
+.row-actions button{width:30px;height:28px;border-radius:4px}
+.row-actions button:first-child{color:var(--muted)}
+.row-actions .row-qr-button{color:var(--ink);font-size:11px;font-weight:700}
+dialog{
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+  width:min(780px,94vw);max-height:90vh;padding:0;
+}
+dialog::backdrop{background:#0f172a88}
+@media(min-width:1024px){#main{margin-left:var(--sidebar-width)}}
+@media(max-width:1023px){
+  #sidebar,.desktop-route{display:none}
+  .mobile-brand{display:grid;place-items:center;width:52px;height:40px;flex:none;color:var(--muted)}
+  .mobile-brand img{width:100%;height:100%;object-fit:contain}
+  #mobileNav{display:block;flex:1;min-width:0;font-size:13px}
+  #content{padding:16px}
+}
+@media(max-width:480px){
+  .app-header{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:4px 6px;height:auto;padding-block:6px}
+  #mobileNav{grid-column:1/-1;grid-row:2;font-size:16px}
+  #year{justify-self:end;max-width:110px}
+  .header-avatar{display:none}
+  .page-heading h1{font-size:20px}
+}
+#settingsForm{overflow:hidden}
+.settings-grid{display:grid}
+.settings-section{min-width:0;padding:12px 14px}
+.settings-section + .settings-section{border-top:1px solid var(--line)}
+.settings-section h2,.settings-demo h2{margin-bottom:8px;font-size:13px;font-weight:700}
+.settings-fields{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px 10px;
+}
+.settings-fields>label,.settings-color>label{color:var(--muted);font-size:12px;font-weight:600}
+.settings-fields .field,.settings-color .field{
+  display:block;min-width:0;min-height:32px;margin-top:3px;padding:5px 8px;font-size:13px;font-weight:400;
+}
+.settings-colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+.settings-color-inputs{display:grid;grid-template-columns:32px minmax(0,1fr);gap:5px;margin-top:3px}
+.settings-color-inputs .field{margin:0}
+.settings-logo{
+  display:grid;grid-template-columns:54px minmax(0,1fr);gap:9px;margin-top:10px;padding-top:10px;
+  border-top:1px solid var(--line);
+}
+.settings-logo-preview{
+  display:grid;place-items:center;width:54px;height:54px;padding:4px;border:1px solid var(--line);
+  border-radius:4px;background:var(--toolbar);color:var(--muted);
+}
+.settings-logo-preview img{width:100%;height:100%;object-fit:contain}
+.settings-logo label{display:block;color:var(--muted);font-size:12px;font-weight:600}
+.settings-logo .field{margin-top:3px;font-size:12px;padding:4px;min-height:32px}
+.settings-logo-status{margin-top:3px;color:var(--muted);font-size:11px}
+.settings-logo button{padding:3px 5px;font-size:11px;color:#b4232c;text-decoration:underline}
+body.dark .settings-logo button{color:#fca5a5}
+.settings-swatch{
+  width:32px;height:32px;padding:3px;border:1px solid var(--line);border-radius:4px;
+  background:var(--surface);cursor:pointer;
+}
+.settings-actions,.settings-demo{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 14px;
+}
+.settings-actions{background:var(--toolbar);border-top:1px solid var(--line)}
+.settings-actions button,.settings-demo button{padding:5px 9px;font-size:12px}
+.settings-demo{margin-top:10px}
+.settings-demo h2{margin-bottom:2px}
+.settings-holidays{margin:10px 0;scroll-margin-top:110px;padding:10px 14px}
+.settings-holidays h2{font-size:13px;font-weight:700;margin-bottom:6px}
+.holiday-form{display:flex;flex-wrap:wrap;align-items:end;gap:7px}
+.holiday-form label{min-width:0;color:var(--muted);font-size:12px;font-weight:600}
+.holiday-form label:nth-child(2){flex:1 1 180px}
+.holiday-form .field{display:block;margin-top:3px;min-height:32px;font-size:13px}
+.holiday-form button{min-height:32px;padding:4px 10px;font-size:12px}
+.holiday-list{margin:6px 0 0;padding:0;list-style:none}
+.holiday-list li{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;padding:4px 0;border-top:1px solid var(--line);font-size:12px}
+.holiday-list li span{flex:1;min-width:100px;overflow-wrap:anywhere}
+.holiday-list button{padding:3px 5px;color:#b4232c;font-size:11px}
+body.dark .holiday-list button{color:#fca5a5}
+.holiday-status{margin-top:5px;color:var(--muted);font-size:12px}
+@media(min-width:1060px){
+  .settings-grid{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  .settings-section + .settings-section{border-top:0;border-left:1px solid var(--line)}
+}
+@media(max-width:600px){
+  .settings-fields .field,.settings-color .field{min-height:36px;font-size:16px}
+  .settings-swatch{height:36px}
+}
+@media(max-width:350px){.settings-colors{grid-template-columns:1fr}}
+.dashboard .stats-grid{gap:8px;margin-bottom:10px}
+.dashboard .stat-card{min-width:0;padding:8px 10px}
+.dashboard .stat-label{font-size:11px;line-height:1.25}
+.dashboard .stat-icon{width:24px;height:24px;flex:0 0 24px;border-radius:4px;font-size:11px}
+.dashboard .stat-value{margin-top:4px;font-size:18px;line-height:1.25}
+.dashboard-grid,.dashboard-activity{display:grid;gap:8px;min-width:0}
+.dashboard-panel{min-width:0;padding:10px 12px}
+.dashboard-panel h2{margin-bottom:6px;font-size:13px;font-weight:700}
+.dashboard-chart{position:relative;height:164px}
+.dashboard-list{padding:0;margin:0;list-style:none}
+.dashboard-list li{
+  display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:8px;padding:4px 0;font-size:12px;
+  overflow-wrap:anywhere;
+}
+.dashboard-list li+li{border-top:1px solid var(--line)}
+.dashboard-empty{font-size:12px;color:var(--muted)}
+@media(min-width:660px){
+  .dashboard .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .dashboard-grid{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  .dashboard-activity{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1160px){
+  .dashboard-grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1.15fr)}
+  .dashboard-activity{grid-column:auto;grid-template-columns:1fr;align-content:start}
+}
+@media(min-width:1510px){.dashboard .stats-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.attendance-controls,.attendance-legend{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 12px;border-bottom:1px solid var(--line);
+}
+.attendance-controls{background:var(--toolbar)}
+.attendance-controls label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;font-weight:600}
+.attendance-controls .field{width:auto;min-height:32px;max-width:240px;font-size:12px}
+.attendance-controls .attendance-search{flex:1 1 260px;min-width:0}
+.attendance-search .field{width:100%;min-width:0;max-width:280px}
+.attendance-person-entry{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.attendance-sheet-button{
+  flex:none;min-height:24px;padding:2px 5px;border:1px solid var(--line);border-radius:4px;
+  color:var(--ink);background:var(--toolbar);font-size:11px;font-weight:700;
+}
+.attendance-sheet-button:hover{background:var(--hover)}
+.row-actions .attendance-sheet-button{width:auto;padding-inline:5px}
+.attendance-legend{list-style:none;margin:0;color:var(--muted);font-size:12px}
+.attendance-legend li{display:flex;align-items:center;gap:4px}
+.attendance-scroll{max-height:68vh;overflow:auto}
+.attendance-table{width:100%;border-collapse:separate;border-spacing:0}
+.attendance-table th,.attendance-table td{padding:2px;text-align:center;border-right:1px solid var(--line)}
+.attendance-table thead th{position:sticky;top:0;z-index:2}
+.attendance-table .attendance-inactive,.attendance-legend .attendance-inactive{
+  background:repeating-linear-gradient(135deg,var(--toolbar) 0 4px,var(--line) 4px 6px);
+}
+.attendance-legend .attendance-inactive{border-color:var(--line)}
+.attendance-table .attendance-day{background:#245b86;color:#fff}
+.attendance-table .attendance-day.attendance-holiday{background:#875414}
+.attendance-table .attendance-day.attendance-weekend{background:#a1323b}
+.attendance-legend .attendance-holiday{background:#875414;color:#fff}
+.attendance-day .attendance-weekday{color:inherit}
+.attendance-weekday{display:block;color:var(--muted);font-size:10px;line-height:1.15;letter-spacing:normal}
+.attendance-weekday abbr{text-decoration:none}
+.attendance-table .attendance-person{
+  position:sticky;left:0;z-index:1;min-width:155px;max-width:235px;padding:5px 10px;
+  text-align:left;white-space:normal;overflow-wrap:anywhere;
+}
+.attendance-table thead .attendance-person{z-index:3}
+dialog:has(#personQr){width:min(380px,94vw)}
+.person-qr-preview{width:fit-content;max-width:100%;min-height:42px;margin:auto;padding:22px;background:#fff;color:#17243a}
+.person-qr-preview img,.person-qr-preview canvas{max-width:100%;height:auto}
+.attendance-table tbody .attendance-person{
+  background:var(--surface);color:var(--ink);font-size:12px;text-transform:none;letter-spacing:normal;
+}
+.attendance-table tbody tr:hover .attendance-person{background:var(--hover)}
+.attendance-table tbody tr:last-child>*{border-bottom:0}
+.attendance-mark{
+  display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid transparent;border-radius:4px;
+  color:var(--muted);font-size:11px;font-weight:700;
+}
+button.attendance-mark:hover{border-color:currentColor}
+.attendance-mark.empty{border-color:var(--line)}
+.attendance-mark.present{background:#dcfce7;color:#166534}
+.attendance-mark.absent{background:#fee2e2;color:#991b1b}
+.attendance-mark.late{background:#fef3c7;color:#92400e}
+.attendance-mark.excused{background:#dbeafe;color:#1e40af}
+.attendance-mark.leave{background:#f3e8ff;color:#6b21a8}
+.attendance-empty{padding:20px 12px;color:var(--muted);font-size:13px}
+@media(max-width:540px){
+  .attendance-table .attendance-person{min-width:120px;max-width:155px}
+  .attendance-controls .field{max-width:194px}
+}
+.person-sheet{
+  --sheet-navy:#14395b;--sheet-teal:#116f72;--sheet-ink:#20354a;--sheet-line:#c8d8e2;
+  background:#fff;border:1px solid var(--sheet-line);border-radius:var(--sheet-radius,6px);color:var(--sheet-ink);
+  font-family:var(--sheet-font,Inter,Arial,sans-serif);font-size:var(--sheet-size,12px);overflow:hidden;
+}
+.person-sheet-banner{
+  display:flex;align-items:center;gap:12px;padding:13px 16px;
+  color:var(--sheet-banner-text,#fff);background:var(--sheet-navy);border-bottom:4px solid var(--sheet-teal);
+}
+.person-sheet-banner img{width:52px;height:42px;padding:3px;border-radius:4px;background:#fff;object-fit:contain}
+.person-sheet-banner h3{font-size:1.75em;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.person-sheet-meta{margin-top:4px;font-size:1em;opacity:.9;overflow-wrap:anywhere}
+.person-sheet-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px}
+.person-sheet-section{min-width:0;container-type:inline-size;border:1px solid var(--sheet-line);border-radius:var(--sheet-radius,4px);background:#f4f8fb;overflow:hidden}
+.person-sheet-section.wide{grid-column:1/-1}
+.person-sheet-section.accent{background:#f1f8f8}
+.person-sheet-section h4{
+  display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:3px 3px 0 0;
+  background:var(--sheet-navy);color:var(--sheet-banner-text,#fff);font-size:1em;font-weight:700;overflow-wrap:anywhere;
+}
+.person-sheet-section.accent h4{background:var(--sheet-teal);color:var(--sheet-accent-text,#fff)}
+.person-sheet-section-body{display:flex;gap:8px;padding:7px 8px 9px}
+.person-sheet-fields{flex:1;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 9px;margin:0}
+.person-sheet-fields>div{min-width:0;padding-bottom:3px;border-bottom:1px solid var(--sheet-line)}
+.person-sheet-fields dt{color:var(--sheet-ink);opacity:.78;font-size:.86em;font-weight:600}
+.person-sheet-fields dd{margin:1px 0 0;font-size:1em;line-height:1.25;overflow-wrap:anywhere}
+.person-sheet-fields .attendance-absence dt,.person-sheet-fields .attendance-absence dd{color:#b4232c;opacity:1}
+.person-sheet-photo{
+  width:104px;height:128px;flex:none;display:grid;place-items:center;overflow:hidden;
+  border:1px solid var(--sheet-line);border-radius:4px;color:#526d84;background:#fff;
+}
+.person-sheet-photo img{width:100%;height:100%;object-fit:contain}
+.person-sheet-qr{display:flex;align-items:center;gap:8px;padding:0 10px 8px;font-size:11px;color:#496276}
+.person-sheet-qr #qr{padding:7px;background:#fff}
+@container(max-width:300px){.person-sheet-photo{width:82px;height:102px}}
+@container(max-width:240px){.person-sheet-fields{grid-template-columns:1fr}}
+@media screen and (max-width:540px){.person-sheet-sections{grid-template-columns:1fr}}
+.sheet-designer{display:grid;grid-template-columns:minmax(260px,290px) minmax(0,1fr);gap:12px;align-items:start}
+.sheet-designer-controls{min-width:0;padding:10px}
+.sheet-designer-controls h2{font-size:13px;font-weight:700;margin:0 0 7px}
+.sheet-designer-controls h2:not(:first-child){margin-top:12px}
+.sheet-designer-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}
+.sheet-designer-options label{min-width:0;color:var(--muted);font-size:11px;font-weight:600}
+.sheet-designer-options input:not([type="checkbox"]),.sheet-designer-options select{min-height:30px;margin-top:3px;padding:4px 6px;font-size:12px}
+.sheet-designer-options input[type="color"]{height:30px;padding:2px;cursor:pointer}
+.sheet-designer-options .wide{grid-column:1/-1}
+.sheet-designer-controls .field{display:block}
+.sheet-block-order{display:grid;gap:4px;list-style:none;padding:0}
+.sheet-block-order li{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:4px;padding:2px 4px}
+.sheet-block-order li[aria-current="true"],.person-sheet-section[data-selected="true"]{outline:2px solid #287eb1;outline-offset:-2px}
+.sheet-block-order .sheet-block-select{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere;font-size:12px}
+.sheet-block-order .sheet-move{width:25px;height:27px}
+.sheet-block-order [draggable],.sheet-designer .person-sheet-section[draggable]{cursor:grab}
+.sheet-designer-preview{padding:10px;min-width:0;background:var(--toolbar);border:1px solid var(--line);border-radius:5px}
+.sheet-designer-preview h2{font-size:13px;font-weight:700;margin-bottom:8px}
+.sheet-designer-preview .person-sheet{margin:0 auto;width:min(100%,640px)}
+.sheet-designer-preview .person-sheet[data-format="a5"]{width:min(100%,470px)}
+.sheet-designer-preview .person-sheet[data-orientation="landscape"]{width:min(100%,780px)}
+.sheet-designer-preview .person-sheet[data-format="a5"][data-orientation="landscape"]{width:min(100%,630px)}
+.sheet-designer-preview [data-sheet-block].sheet-drop-target,.sheet-block-order .sheet-drop-target{outline:2px dashed #287eb1;outline-offset:-2px}
+.sheet-designer-status{min-height:16px;margin-top:6px;color:var(--muted);font-size:11px}
+@media(max-width:900px){.sheet-designer{grid-template-columns:1fr}}
+
+@media print{
+  body:has(#modal[open] .person-sheet) #app,body:has(#modal[open] .person-sheet) #toast{display:none!important}
+  #modal:has(.person-sheet){max-width:none;margin:0;overflow:visible}
+  #modal:has(.person-sheet) .modal-heading{display:none!important}
+  #modal:has(.person-sheet) .modal-body{padding:0}
+  .person-sheet{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .person-sheet-section{break-inside:avoid}
+  @page fiche-a4-portrait{size:A4 portrait;margin:12mm}
+  @page fiche-a4-landscape{size:A4 landscape;margin:12mm}
+  @page fiche-a5-portrait{size:A5 portrait;margin:10mm}
+  @page fiche-a5-landscape{size:A5 landscape;margin:10mm}
+  #modal:has(.person-sheet[data-format="a4"][data-orientation="portrait"]){page:fiche-a4-portrait}
+  #modal:has(.person-sheet[data-format="a4"][data-orientation="landscape"]){page:fiche-a4-landscape}
+  #modal:has(.person-sheet[data-format="a5"][data-orientation="portrait"]){page:fiche-a5-portrait}
+  #modal:has(.person-sheet[data-format="a5"][data-orientation="landscape"]){page:fiche-a5-landscape}
+  aside,header,.no-print,dialog::backdrop{display:none!important}
+  #main{margin:0!important}
+  body{background:#fff;color:#000}
+  dialog{position:static;width:100%;max-height:none;border:0}
+}
+</style>
+</head><body><div id="login" class="hidden min-h-screen flex items-center justify-center p-5"></div><div id="app"><aside id="sidebar" class="fixed inset-y-0 left-0 w-64 z-40 flex flex-col text-slate-300" style="background:var(--primary)"><div class="sidebar-brand"><img id="brandLogo" alt="" hidden><i id="brandIcon" class="fa-solid fa-graduation-cap text-xl" aria-hidden="true"></i></div><nav id="nav" aria-label="Navigation principale" class="flex-1 overflow-y-auto px-3 pb-4"></nav><div class="p-4 border-t border-white/10 text-xs"><span id="mode">MODE DÉMONSTRATION</span><button id="logout" class="hidden mt-3 text-white" onclick="signOut()">Déconnexion</button></div></aside><main id="main" class="lg:ml-64 min-h-screen"><header class="app-header sticky top-0 z-20 px-3 lg:px-6"><div class="mobile-brand"><img id="mobileBrandLogo" alt="" hidden><i id="mobileBrandIcon" class="fa-solid fa-graduation-cap text-xl" aria-hidden="true"></i></div><div class="desktop-route flex-1 min-w-0"><b id="headTitle" class="block truncate text-sm">Tableau de bord</b></div><select id="mobileNav" class="field" aria-label="Navigation principale" onchange="selectMobilePage(this.value)"></select><select id="year" aria-label="Année scolaire" class="field !w-auto !py-2 text-xs" onchange="changeYear(this.value)"></select><button aria-label="Thème" onclick="toggleDark()" class="p-2"><i class="fa-solid fa-moon"></i></button><button aria-label="Notifications" onclick="go('notifications')" class="p-2 relative"><i class="fa-regular fa-bell"></i><span id="bell" class="absolute -top-1 right-0 text-xs text-white rounded-full px-1" style="background:var(--secondary)"></span></button><div class="header-avatar rounded-full bg-blue-100 text-blue-700 w-8 h-8 shrink-0 grid place-items-center font-bold text-xs">AD</div></header><section id="content" class="p-4 lg:p-8 max-w-[1600px] mx-auto"></section></main></div><dialog id="modal"><div id="modalContent"></div></dialog><div id="toast" role="status" class="fixed bottom-5 right-5 z-50 hidden rounded-xl bg-slate-900 text-white px-5 py-3 shadow-xl text-sm"></div><script>
+'use strict';const SUPABASE_URL='';const SUPABASE_ANON_KEY='';const remote=Boolean(SUPABASE_URL&&SUPABASE_ANON_KEY);let client,db,state={},route='dashboard',q='',registerFilters={},page=1,sortKey='',sortDir=1,chart=[],scanner=null;
+let attendanceView='matrix';const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Africa/Kinshasa'}),now=()=>new Date().toLocaleTimeString('fr-FR',{timeZone:'Africa/Kinshasa',hour:'2-digit',minute:'2-digit'}),uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),num=v=>Number(v)||0,money=v=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'USD'}).format(v),sum=(a,f)=>a.reduce((s,r)=>s+num(f(r)),0);const defaults={school:'EduPilot',address:'Kinshasa',email:'',phone:'',director:'',year:'2026–2027',rate:2800,start:'07:30',end:'15:30',threshold:50,primary:'#304b64',secondary:'#176d98',accent:'#72c3e5',background:'#e7edf4',logo:'',holidays:[]};let settings={...defaults};const F=(key,label,type='text',extra={})=>({key,label,type,...extra}),T=(key,label,options)=>F(key,label,'select',{options}),R=(key,label,ref)=>F(key,label,'ref',{ref}),N=(k,l)=>F(k,l,'number'),D=(k,l)=>F(k,l,'date'),H=(k,l)=>F(k,l,'time');const identity=[F('nom','Nom'),F('postnom','Postnom'),F('prenom','Prénom'),T('sexe','Sexe',['F','M']),D('naissance','Date de naissance'),F('lieu','Lieu de naissance'),F('nationalite','Nationalité'),F('adresse','Adresse'),F('photo','Photo passeport','file')];const modules={
+ employes:{title:'Employés',sing:'Employé',icon:'users',desc:'Gérez les dossiers et informations du personnel.',cols:['matricule','nom','prenom','fonction','telephone','statut'],fields:[...identity,F('telephone','Téléphone'),F('email','Email','email'),F('fonction','Fonction'),F('departement','Département'),F('diplome','Diplôme'),F('specialisation','Spécialisation'),T('contrat','Type de contrat',['CDI','CDD','Stage']),D('engagement','Engagement'),D('fin','Fin du contrat'),N('salaire','Salaire mensuel USD'),T('statut','Statut',['Actif','Suspendu','Démissionnaire'])]},
+ eleves:{title:'Élèves',sing:'Élève',icon:'user-graduate',desc:'Inscriptions, dossiers scolaires et suivi individuel.',cols:['matricule','nom','prenom','classe','sexe','statut'],fields:[...identity,R('classe','Classe','classes'),F('ancienne','Ancienne école'),D('inscription','Date d’inscription'),R('parent','Responsable','parents'),F('telephone','Téléphone du responsable'),T('statut','Statut',['Actif','Transféré','Diplômé','Abandon'])]},
+ parents:{title:'Parents et tuteurs',icon:'people-roof',cols:['nom','prenom','telephone','email','lien'],fields:[F('nom','Nom'),F('postnom','Postnom'),F('prenom','Prénom'),F('telephone','Téléphone'),F('email','Email','email'),F('adresse','Adresse'),F('profession','Profession'),F('lien','Lien de parenté')]},
+ classes:{title:'Classes',icon:'school',cols:['nom','niveau','section','capacite','titulaire'],fields:[F('nom','Nom de classe'),T('niveau','Niveau',['Maternelle','Primaire','Secondaire']),F('section','Section'),F('option','Option'),R('titulaire','Titulaire','employes'),F('salle','Salle'),N('capacite','Capacité maximale')]},
+ inscriptions:{title:'Inscriptions',icon:'clipboard-list',cols:['eleve','classe','date','statut'],fields:[R('eleve','Élève','eleves'),R('classe','Classe','classes'),D('date','Date'),T('statut','Statut',['Validée','En attente'])]},
+ presences_employes:{title:'Présences des employés',icon:'fingerprint',cols:['employe','date','arrivee','depart','statut'],fields:[R('employe','Employé','employes'),D('date','Date'),H('arrivee','Arrivée'),H('depart','Départ'),T('statut','Statut',['Présent','Absent','Retard','Congé','Justifié']),F('motif','Justification')]},
+ presences_eleves:{title:'Présences des élèves',icon:'user-check',cols:['eleve','date','statut','motif'],fields:[R('eleve','Élève','eleves'),D('date','Date'),T('statut','Statut',['Présent','Absent','Retard','Justifié']),F('motif','Justification')]},
+ conges:{title:'Congés',icon:'umbrella-beach',cols:['employe','debut','fin','statut'],fields:[R('employe','Employé','employes'),F('type','Type'),D('debut','Début'),D('fin','Fin'),F('motif','Motif'),T('statut','Statut',['En attente','Validé','Refusé'])]},
+ contrats:{title:'Contrats',icon:'file-contract',cols:['employe','type','debut','fin'],fields:[R('employe','Employé','employes'),T('type','Type',['CDI','CDD','Stage']),D('debut','Début'),D('fin','Fin'),N('montant','Salaire USD')]},
+ matieres:{title:'Cours et matières',icon:'book-open',cols:['nom','coefficient','volume'],fields:[F('nom','Matière'),N('coefficient','Coefficient'),N('volume','Volume horaire')]},
+ affectations:{title:'Affectations',icon:'chalkboard-user',cols:['employe','classe','matiere'],fields:[R('employe','Enseignant','employes'),R('classe','Classe','classes'),R('matiere','Matière','matieres')]},
+ horaires:{title:'Emplois du temps',icon:'calendar-week',cols:['jour','debut','fin','classe','employe','matiere','salle'],fields:[T('jour','Jour',['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi']),H('debut','Début'),H('fin','Fin'),R('classe','Classe','classes'),R('employe','Enseignant','employes'),R('matiere','Matière','matieres'),F('salle','Salle')]},
+ notes:{title:'Notes et résultats',icon:'pen-to-square',cols:['eleve','matiere','periode','note','maximum','statut'],fields:[R('eleve','Élève','eleves'),R('matiere','Matière','matieres'),T('periode','Période',['1','2','3','4','5','6']),T('type','Évaluation',['Interrogation','TP','Devoir','Examen']),N('note','Note obtenue'),N('maximum','Maximum'),T('statut','Statut',['Brouillon','Validé']),F('commentaire','Appréciation')]},
+ frais_scolaires:{title:'Frais scolaires',icon:'receipt',cols:['classe','nom','montant','echeance'],fields:[R('classe','Classe','classes'),F('nom','Catégorie de frais'),N('montant','Montant USD'),D('echeance','Échéance')]},
+ paiements:{title:'Paiements',icon:'cash-register',cols:['numero','eleve','frais','montant','devise','date'],fields:[R('eleve','Élève','eleves'),R('frais','Frais','frais_scolaires'),N('montant','Montant payé'),T('devise','Devise',['USD','CDF']),N('taux','CDF pour 1 USD'),D('date','Date'),T('mode','Mode',['Espèces','Virement','Mobile Money']),F('reference','Référence')]},
+ salaires:{title:'Salaires',icon:'money-check-dollar',cols:['employe','mois','base','primes','paye','net'],fields:[R('employe','Employé','employes'),F('mois','Mois','month'),N('base','Salaire de base USD'),N('primes','Primes'),N('indemnites','Indemnités'),N('heures','Heures supplémentaires USD'),N('retenues','Retenues'),N('avances','Avances'),N('charges','Charges patronales'),N('paye','Montant payé'),D('date','Date de paiement'),F('motif','Justification')]},
+ recettes:{title:'Autres recettes',icon:'arrow-trend-up',cols:['nom','montant','date'],fields:[F('nom','Libellé'),N('montant','Montant USD'),D('date','Date'),F('reference','Référence')]},
+ depenses:{title:'Dépenses',icon:'arrow-trend-down',cols:['nom','montant','date','categorie'],fields:[F('nom','Libellé'),N('montant','Montant USD'),D('date','Date'),F('categorie','Catégorie'),F('reference','Référence')]},
+ fournisseurs:{title:'Fournisseurs',icon:'truck',cols:['nom','telephone','achats','paye'],fields:[F('nom','Entreprise'),F('responsable','Responsable'),F('telephone','Téléphone'),F('email','Email','email'),F('adresse','Adresse'),F('type','Fournitures'),N('achats','Achats USD'),N('paye','Payé USD')]},
+ discipline:{title:'Discipline',icon:'shield-halved',cols:['eleve','date','type','gravite','statut'],fields:[R('eleve','Élève','eleves'),D('date','Date'),F('type','Incident'),F('description','Description'),T('gravite','Gravité',['Faible','Moyenne','Élevée']),F('sanction','Sanction'),T('statut','Statut',['Ouvert','Clos'])]},
+ evenements:{title:'Calendrier scolaire',icon:'calendar-days',cols:['nom','date','fin','type'],fields:[F('nom','Événement'),D('date','Début'),D('fin','Fin'),F('type','Type'),F('description','Description')]},
+ notifications:{title:'Notifications',icon:'bell',cols:['nom','date','statut'],fields:[F('nom','Titre'),F('description','Message'),D('date','Date'),T('statut','Statut',['Non lue','Lue'])]},
+ journal:{title:'Journal des activités',icon:'clock-rotate-left',cols:['date','module','action','detail'],fields:[],readonly:true}};
+const groups=[
+  ['Employés',['employes','presences_employes','conges','contrats','salaires','charges']],
+  ['Élèves',['eleves','inscriptions','parents','presences_eleves','notes','bulletins','discipline','frais_scolaires','paiements']],
+  ['Organisation scolaire',['classes','matieres','affectations','horaires','evenements']],
+  ['Finances',['recettes','depenses','comptabilite','fournisseurs']],
+  ['Services',['documents','rapports','notifications']],
+  ['Configuration',['journal','corbeille','settings','modeles_fiches']]
+];
+const special={dashboard:['Tableau de bord','chart-pie'],charges:['Charges salariales','chart-column'],bulletins:['Bulletins scolaires','file-lines'],comptabilite:['Comptabilité et trésorerie','calculator'],documents:['Documents administratifs','folder-open'],rapports:['Rapports et statistiques','chart-simple'],corbeille:['Corbeille','trash-can'],settings:['Paramètres','gear'],modeles_fiches:['Modèles des fiches','pen-ruler']};const title=k=>modules[k]?.title||special[k]?.[0]||k;const inSchoolYear=(k,r)=>k==='journal'||k==='notifications'||!r.year||r.year===settings.year;const rows=k=>(state[k]||[]).filter(r=>!r.archived&&inSchoolYear(k,r));const all=k=>state[k]||[];const name=r=>[r?.nom,r?.postnom,r?.prenom].filter(Boolean).join(' ');const refName=(k,id)=>name(all(k).find(r=>r.id===id))||'—';const fieldLabel=(k,f)=>modules[k].fields.find(x=>x.key===f)?.label||({matricule:'Matricule',numero:'N° reçu',net:'Net USD',detail:'Détail',action:'Action',module:'Module'}[f]||f);const net=r=>num(r.base)+num(r.primes)+num(r.indemnites)+num(r.heures)-num(r.retenues)-num(r.avances);const usd=r=>r.devise==='CDF'?num(r.montant)/num(r.taux):num(r.montant);function val(k,r,f){const field=modules[k].fields.find(x=>x.key===f);return f==='net'?net(r).toFixed(2):field?.type==='ref'?refName(field.ref,r[f]):r[f]??'—'}function notify(s){$('toast').textContent=s;$('toast').classList.remove('hidden');clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('toast').classList.add('hidden'),3500)}function btn(label,action,icon='plus',primary=true){return `<button type="button" onclick="${action}" class="${primary?'primary':'border border-slate-300'} rounded-lg px-3 py-2 text-sm font-semibold inline-flex items-center gap-2"><i class="fa-solid fa-${icon}"></i>${label}</button>`}function heading(t,d,actions=''){return `<div class="page-heading"><div><h1>${esc(t)}</h1>${d?`<p class="text-sm text-slate-500 mt-1">${esc(d)}</p>`:''}</div>${actions?`<div class="page-actions no-print">${actions}</div>`:''}</div>`}function stats(items){return `<div class="stats-grid grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">${items.map(([t,v,i])=>`<div class="stat-card panel p-5"><div class="flex justify-between gap-2 items-center"><span class="stat-label text-xs text-slate-500 font-medium">${esc(t)}</span><span class="stat-icon w-9 h-9 rounded-lg bg-blue-50 text-blue-600 grid place-items-center"><i class="fa-solid fa-${i||'chart-simple'}"></i></span></div><div class="stat-value text-2xl font-bold mt-3 break-words">${esc(v)}</div></div>`).join('')}</div>`}function totals(){let p=sum(rows('paiements'),usd),r=sum(rows('recettes'),x=>x.montant),s=sum(rows('salaires'),x=>x.paye),d=sum(rows('depenses'),x=>x.montant),due=sum(rows('eleves'),e=>sum(rows('frais_scolaires').filter(f=>f.classe===e.classe),f=>f.montant));return {p,r,s,d,due,balance:p+r-s-d}}
+function renderNav(){
+  const nav=$('nav'),mobileNav=$('mobileNav');
+  if(!nav.firstElementChild){
+    const item=k=>`<button type="button" data-route="${k}" onclick="go('${k}')" class="nav w-full flex gap-3 items-center text-left"><i aria-hidden="true" class="fa-solid fa-${modules[k]?.icon||special[k][1]} w-4 text-center"></i>${title(k)}</button>`;
+    nav.innerHTML=item('dashboard')+groups.map(([label,keys])=>`<div class="nav-group"><h2 class="nav-group-title">${label}</h2>${keys.map(item).join('')}</div>`).join('');
+    const option=key=>`<option value="${key}">${esc(title(key))}</option>`;
+    mobileNav.innerHTML='<option value="">Aller à…</option>'+option('dashboard')+
+      groups.map(([label,keys])=>`<optgroup label="${esc(label)}">${keys.map(option).join('')}</optgroup>`).join('')+
+      (remote?'<option value="signOut">Déconnexion</option>':'');
+  }
+  mobileNav.value=route==='settings'?'':route;
+  const current=nav.querySelector('[aria-current="page"]');
+  const next=nav.querySelector(`[data-route="${route}"]`);
+  if(current===next)return;
+  current?.classList.remove('active');
+  current?.removeAttribute('aria-current');
+  if(!next)return;
+  next.classList.add('active');
+  next.setAttribute('aria-current','page');
+}
+function draw(){chart.forEach(c=>c.destroy());chart=[];$('headTitle').textContent=title(route);$('headTitle').hidden=route==='settings';updateBrandLogo();$('bell').textContent=rows('notifications').filter(r=>r.statut==='Non lue').length;$('year').innerHTML=[...new Set([settings.year,'2025–2026','2026–2027','2027–2028',...all('eleves').map(r=>r.year).filter(Boolean)])].map(y=>`<option ${y===settings.year?'selected':''}>${esc(y)}</option>`).join('');renderNav();if(attendanceModules[route]&&attendanceView==='matrix')renderAttendanceMatrix();else if(modules[route])renderTable();else ({dashboard,charges,bulletins,comptabilite,documents,rapports,corbeille,settings:renderSettings,modeles_fiches:renderSheetDesigner}[route]||dashboard)()}
+const navigationStorageKey='edupilot-navigation';
+function saveNavigation(){
+  try{
+    const attendance=Object.fromEntries(Object.entries(attendanceModules)
+      .map(([key,{month,filter,query}])=>[key,{month,filter,query}]));
+    sessionStorage.setItem(navigationStorageKey,JSON.stringify({route,attendanceView,attendance}));
+  }catch{
+    // Navigation remains available when the browser blocks session storage.
+  }
+}
+function restoreNavigation(){
+  try{
+    const saved=JSON.parse(sessionStorage.getItem(navigationStorageKey));
+    const key=saved?.route;
+    if(typeof key==='string'&&(Object.hasOwn(modules,key)||Object.hasOwn(special,key))){
+      route=key;
+      if(attendanceModules[key]&&saved.attendanceView==='list')attendanceView='list';
+    }
+    for(const [key,matrix] of Object.entries(attendanceModules)){
+      const preferences=saved?.attendance?.[key];
+      if(validAttendanceMonth(preferences?.month))matrix.month=preferences.month;
+      if(typeof preferences?.filter==='string')matrix.filter=preferences.filter;
+      if(typeof preferences?.query==='string')matrix.query=preferences.query.slice(0,100);
+    }
+  }catch{
+    // The dashboard remains the default when navigation state cannot be read.
+  }
+}
+function go(k){
+  route=k;q='';registerFilters={};page=1;sortKey='';attendanceView='matrix';draw();
+  saveNavigation();
+  window.scrollTo(0,0);
+}
+function selectMobilePage(key){
+  if(key==='signOut'){
+    $('mobileNav').value=route==='settings'?'':route;
+    signOut();
+  }else if(key){
+    go(key);
+  }
+}
+function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('edu-dark',document.body.classList.contains('dark')?'1':'0')}function updateDefaultPalette(){
+  const previous={primary:'#0f172a',secondary:'#2563eb',accent:'#10b981',background:'#f8fafc'};
+  const keys=Object.keys(previous);
+  if(keys.every(key=>settings[key]===previous[key])){
+    for(const key of keys)settings[key]=defaults[key];
+  }
+}
+function theme(){for(const k of ['primary','secondary','accent','background'])document.documentElement.style.setProperty('--'+k,settings[k])}async function changeYear(y){settings.year=y;await persist();draw()}
+function dashboard(){
+  const finance=totals();
+  const students=rows('eleves');
+  const absences=rows('presences_eleves').filter(record=>record.date===today()&&record.statut==='Absent').length;
+  const payroll=sum(rows('salaires'),record=>net(record)+num(record.retenues)+num(record.avances)+num(record.charges));
+  const girls=students.filter(record=>record.sexe==='F').length;
+  const boys=students.filter(record=>record.sexe==='M').length;
+  const recentStudents=students.slice(-5).reverse();
+  const events=rows('evenements').slice(0,5);
+  $('content').innerHTML=heading('Tableau de bord','Année scolaire '+settings.year,btn('Nouvel élève',"go('eleves');edit('eleves')"))+
+    `<div class="dashboard">
+      ${stats([
+        ['Élèves inscrits',students.length,'user-graduate'],['Employés',rows('employes').length,'users'],
+        ['Classes',rows('classes').length,'school'],['Absences aujourd’hui',absences,'user-xmark'],
+        ['Frais encaissés',money(finance.p),'wallet'],['Frais restant dus',money(Math.max(0,finance.due-finance.p)),'receipt'],
+        ['Charges salariales',money(payroll),'money-check'],['Solde de caisse',money(finance.balance),'coins']
+      ])}
+      <div class="dashboard-grid">
+        <section class="dashboard-panel panel">
+          <h2>Situation financière (USD)</h2>
+          <div class="dashboard-chart"><canvas id="financeChart" role="img" aria-label="Encaissements ${esc(money(finance.p))}, autres recettes ${esc(money(finance.r))}, salaires payés ${esc(money(finance.s))}, dépenses ${esc(money(finance.d))}"></canvas></div>
+        </section>
+        <section class="dashboard-panel panel">
+          <h2>Répartition des élèves</h2>
+          <div class="dashboard-chart"><canvas id="studentChart" role="img" aria-label="Filles ${girls}, garçons ${boys}"></canvas></div>
+        </section>
+        <div class="dashboard-activity">
+          <section class="dashboard-panel panel">
+            <h2>Dernières inscriptions</h2>
+            ${recentStudents.length?`<ul class="dashboard-list">${recentStudents.map(record=>`<li><span>${esc(name(record))}</span><span class="text-slate-500">${esc(refName('classes',record.classe))}</span></li>`).join('')}</ul>`:`<p class="dashboard-empty">Aucune inscription</p>`}
+          </section>
+          <section class="dashboard-panel panel">
+            <h2>Événements scolaires</h2>
+            ${events.length?`<ul class="dashboard-list">${events.map(record=>`<li><span>${esc(record.nom)}</span><span class="text-slate-500">${esc(record.date)}</span></li>`).join('')}</ul>`:`<p class="dashboard-empty">Aucun événement</p>`}
+          </section>
+        </div>
+      </div>
+    </div>`;
+  if(!window.Chart)return;
+  chart.push(new Chart($('financeChart'),{
+    type:'bar',
+    data:{
+      labels:['Encaissements','Autres recettes','Salaires payés','Dépenses'],
+      datasets:[{data:[finance.p,finance.r,finance.s,finance.d],backgroundColor:[settings.secondary,settings.accent,'#f59e0b','#94a3b8'],borderRadius:4}]
+    },
+    options:{
+      maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{ticks:{maxRotation:0,font:{size:10},callback(value){return this.getLabelForValue(value).split(' ');}}}}
+    }
+  }));
+  chart.push(new Chart($('studentChart'),{
+    type:'doughnut',
+    data:{labels:['Filles','Garçons'],datasets:[{data:[girls,boys],backgroundColor:[settings.secondary,settings.accent]}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:10,font:{size:11}}}}}
+  }));
+}
+const attendanceModules={
+  presences_eleves:{
+    roster:'eleves',personKey:'eleve',personLabel:'Élève',emptyMessage:'Aucun élève à afficher.',
+    filterKey:'classe',filterLabel:'Classe',allLabel:'Toutes les classes',
+    filterOptions:()=>rows('classes').map(record=>[String(record.id),name(record)]),
+    month:'',filter:'',query:''
+  },
+  presences_employes:{
+    roster:'employes',personKey:'employe',personLabel:'Employé',emptyMessage:'Aucun employé à afficher.',
+    filterKey:'departement',filterLabel:'Département',allLabel:'Tous les départements',
+    filterOptions:()=>[...new Set(rows('employes').map(record=>String(record.departement??'')).filter(Boolean))]
+      .map(department=>[department,department]),
+    month:'',filter:'',query:''
+  }
+};
+const attendanceMarks={
+  'Présent':['P','present'],
+  'Absent':['A','absent'],
+  'Retard':['R','late'],
+  'Justifié':['J','excused'],
+  'Congé':['C','leave']
+};
+function showAttendanceView(view){
+  attendanceView=view;
+  draw();
+  saveNavigation();
+}
+function validAttendanceMonth(value){
+  return typeof value==='string'&&/^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(value);
+}
+function setAttendanceMonth(value){
+  if(!validAttendanceMonth(value))return;
+  attendanceModules[route].month=value;
+  renderAttendanceGrid();
+  saveNavigation();
+}
+function setAttendanceFilter(value){
+  attendanceModules[route].filter=value;
+  renderAttendanceGrid();
+  saveNavigation();
+}
+function setAttendanceSearch(value){
+  attendanceModules[route].query=value;
+  renderAttendanceGrid();
+  saveNavigation();
+}
+function attendanceSearchText(value){
+  return value.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('fr');
+}
+function attendanceSearchTokens(value){
+  return attendanceSearchText(value).trim().split(/\s+/).filter(Boolean);
+}
+function matchesAttendanceSearch(person,tokens){
+  if(!tokens.length)return true;
+  const label=attendanceSearchText([name(person),person.matricule].join(' '));
+  return tokens.every(token=>label.includes(token));
+}
+function attendanceLegend(){
+  const statuses=modules[route].fields.find(field=>field.key==='statut').options;
+  return statuses.map(status=>[status,attendanceMarks[status]]);
+}
+function renderAttendanceMatrix(){
+  const matrix=attendanceModules[route];
+  matrix.month ||= today().slice(0,7);
+  const options=matrix.filterOptions().sort((a,b)=>a[1].localeCompare(b[1],'fr',{numeric:true}));
+  if(!options.some(([value])=>value===matrix.filter))matrix.filter='';
+  const previousScroll=$('attendanceScroll');
+  const scrollLeft=previousScroll?.scrollLeft||0,scrollTop=previousScroll?.scrollTop||0;
+  $('content').innerHTML=heading(title(route),'',[
+    btn('Vue liste',`showAttendanceView('list')`,'list',false),
+    btn('PDF de la matrice','exportAttendanceMatrixPDF()','file-pdf',false),
+    btn('Jours fériés','openHolidaySettings()','calendar-days',false),
+    btn('Scanner QR',`scan('${route}')`,'qrcode')
+  ].join(''))+`<div class="panel">
+    <div class="attendance-controls no-print">
+      <label class="attendance-search">Rechercher
+        <input id="attendanceSearch" class="field" type="search" maxlength="100" placeholder="Nom ou matricule" value="${esc(matrix.query)}" oninput="setAttendanceSearch(this.value)">
+      </label>
+      <label>Mois <input id="attendanceMonth" class="field" type="month" value="${matrix.month}" onchange="setAttendanceMonth(this.value)"></label>
+      <label>${matrix.filterLabel} <select class="field" onchange="setAttendanceFilter(this.value)">
+        <option value="">${matrix.allLabel}</option>
+        ${options.map(([value,label])=>`<option value="${esc(value)}" ${matrix.filter===value?'selected':''}>${esc(label)}</option>`).join('')}
+      </select></label>
+    </div>
+    <ul class="attendance-legend" aria-label="Légende des présences">
+      ${attendanceLegend().map(([status,[mark,style]])=>`<li><span class="attendance-mark ${style}" aria-hidden="true">${mark}</span>${status}</li>`).join('')}
+      <li><span class="attendance-mark empty" aria-hidden="true">·</span>À saisir</li>
+      <li><span class="attendance-mark attendance-inactive" aria-hidden="true"></span>Jour inactif</li>
+      <li><span class="attendance-mark attendance-holiday" aria-hidden="true">F</span>Jour férié</li>
+    </ul>
+    <div id="attendanceScroll" class="attendance-scroll" role="region" aria-label="Matrice de présence" tabindex="0"></div>
+  </div>`;
+  renderAttendanceGrid();
+  const scroll=$('attendanceScroll');
+  scroll.scrollLeft=scrollLeft;
+  scroll.scrollTop=scrollTop;
+}
+function attendanceMatrixData(){
+  const {roster,personKey,filterKey,month,filter,query}=attendanceModules[route];
+  const tokens=attendanceSearchTokens(query);
+  const people=rows(roster).filter(record=>
+    (!filter||String(record[filterKey]??'')===filter)&&matchesAttendanceSearch(record,tokens))
+    .sort((a,b)=>name(a).localeCompare(name(b),'fr'));
+
+  const monthEnd=new Date(month+'-01T00:00:00Z');
+  const firstWeekday=monthEnd.getUTCDay();
+  const weekdayNames=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+  monthEnd.setUTCMonth(monthEnd.getUTCMonth()+1,0);
+  const lastDay=monthEnd.getUTCDate();
+  const holidays=new Map(schoolHolidays().map(({date,label})=>[date,label]));
+  const days=Array.from({length:lastDay},(_,i)=>{
+    const weekday=(firstWeekday+i)%7;
+    const day=i+1;
+    const date=month+'-'+String(day).padStart(2,'0');
+    const holiday=holidays.get(date);
+    const weekend=weekday===0||weekday===6;
+    return {day,date,weekday:weekdayNames[weekday],weekend,holiday,inactive:weekend||Boolean(holiday)};
+  });
+  const records=new Map();
+  for(const record of attendanceMonthRecords(route,month))records.set(record[personKey]+'|'+record.date,record);
+  return {people,days,statusFor:(id,date)=>records.get(id+'|'+date)?.statut};
+}
+function attendanceMark(status){
+  return Object.hasOwn(attendanceMarks,status)?attendanceMarks[status]:['·','empty'];
+}
+function renderAttendanceGrid(){
+  const scroll=$('attendanceScroll');
+  const {month,emptyMessage,personLabel,query}=attendanceModules[route];
+  const {people,days,statusFor}=attendanceMatrixData();
+  if(!people.length){
+    scroll.innerHTML=`<p class="attendance-empty">${query.trim()?'Aucun résultat pour cette recherche.':emptyMessage}</p>`;
+    return;
+  }
+  scroll.innerHTML=`<table class="attendance-table" onclick="openAttendanceCell(event)">
+    <thead><tr><th scope="col" class="attendance-person">${personLabel}</th>
+      ${days.map(({day,weekday,weekend,holiday})=>{
+        const label=weekday+' '+day+(holiday?', jour férié · '+holiday:weekend?', jour inactif':'');
+        return `<th scope="col" class="attendance-day${weekend?' attendance-weekend':''}${holiday?' attendance-holiday':''}" aria-label="${esc(label)}" title="${esc(label)}"><span class="attendance-weekday" aria-hidden="true"><abbr title="${weekday}">${weekday[0]}</abbr>${holiday?' · F':''}</span>${day}</th>`;
+      }).join('')}
+    </tr></thead>
+    <tbody>${people.map(person=>`<tr><th scope="row" class="attendance-person">
+      <div class="attendance-person-entry"><span>${esc(name(person))}</span>${attendanceSheetButton(route,person,month)}</div>
+    </th>
+      ${days.map(({day,date,holiday,inactive})=>{
+        const status=statusFor(person.id,date);
+        const [mark,style]=attendanceMark(status);
+        const label=`${name(person)}, le ${day}/${month.slice(5)}/${month.slice(0,4)}`;
+        if(inactive){
+          const notice=`${label}. ${holiday?'Jour férié · '+holiday:'Jour inactif'}${status?' · '+status:''}`;
+          return `<td class="attendance-inactive" aria-label="${esc(notice)}" title="${esc(notice)}">${status?`<span class="attendance-mark ${style}" aria-hidden="true">${mark}</span>`:''}</td>`;
+        }
+        const actionLabel=`${label}. ${status||'Saisir la présence'}`;
+        return `<td><button type="button" class="attendance-mark ${style}" data-person="${esc(person.id)}" data-date="${date}" title="${esc(actionLabel)}" aria-label="${esc(actionLabel)}">${mark}</button></td>`;
+      }).join('')}</tr>`).join('')}</tbody>
+  </table>`;
+}
+function exportAttendanceMatrixPDF(){
+  const matrix=attendanceModules[route];
+  const {people,days,statusFor}=attendanceMatrixData();
+  const tableWidth=269,nameWidth=53;
+  const dayWidth=(tableWidth-nameWidth)/days.length;
+  const headers=[{content:matrix.personLabel,styles:{cellWidth:nameWidth,halign:'left'}}];
+  for(const {day,weekday,weekend,holiday} of days){
+    headers.push({
+      content:weekday[0]+(holiday?' F':'')+'\n'+day,
+      styles:{cellWidth:dayWidth,fillColor:weekend?[161,50,59]:holiday?[135,84,20]:[36,91,134]}
+    });
+  }
+  const data=people.map(person=>[name(person),...days.map(({date,inactive})=>{
+    const status=statusFor(person.id,date);
+    return status||!inactive?attendanceMark(status)[0]:'';
+  })]);
+  if(!data.length)data.push([{content:matrix.query.trim()?'Aucun résultat pour cette recherche.':matrix.emptyMessage,colSpan:headers.length}]);
+  const month=attendanceMonthLabel(matrix.month);
+  const filterLabel=matrix.filterOptions().find(([value])=>value===matrix.filter)?.[1]||matrix.allLabel;
+  const legend=attendanceLegend().map(([status,[mark]])=>mark+' = '+status).join('   ');
+  const holidays=days.filter(day=>day.holiday).map(({day,holiday})=>day+' · '+holiday);
+  pdfDoc(title(route)+' - '+matrix.month,headers,data,{
+    orientation:'landscape',
+    details:[
+      month+'  |  '+filterLabel+'  |  Année scolaire '+settings.year,
+      legend+'   · = À saisir   |   F = Jour férié   |   Cases grises = jours inactifs',
+      ...(holidays.length?['Jours fériés : '+holidays.join('   |   ')]:[])
+    ],
+    table:{
+      theme:'grid',
+      tableWidth,
+      showHead:'everyPage',
+      margin:{top:12,right:14,bottom:12,left:14},
+      styles:{fontSize:7,cellPadding:1,overflow:'linebreak',halign:'center',valign:'middle'},
+      headStyles:{fillColor:[36,91,134],lineWidth:0.1,lineColor:255},
+      columnStyles:{0:{cellWidth:nameWidth,halign:'left'}},
+      didParseCell({cell,section,column}){
+        if(section==='body'&&days[column.index-1]?.inactive)cell.styles.fillColor=[230,230,230];
+      }
+    }
+  });
+}
+
+function attendanceSheetButton(k,person,month){
+  const args=[k,person.id,month].map(value=>esc(JSON.stringify(value))).join(',');
+  return `<button type="button" class="attendance-sheet-button" title="Fiche avec rapport de présence"
+    aria-label="Fiche de présence de ${esc(name(person))}" onclick="openAttendancePersonSheet(${args})">Fiche</button>`;
+}
+function openAttendancePersonSheet(k,id,month){
+  const matrix=attendanceModules[k];
+  if(!matrix)return;
+  const person=rows(matrix.roster).find(record=>record.id===id);
+  if(!person)return;
+  const period=validAttendanceMonth(month)?month:matrix.month||today().slice(0,7);
+  openPersonSheet(matrix.roster,person,period);
+}
+function openAttendanceCell(event){
+  const cell=event.target.closest('button[data-person]');
+  if(!cell)return;
+  const {person,date}=cell.dataset;
+  const {personKey}=attendanceModules[route];
+  const record=rows(route).find(row=>row[personKey]===person&&row.date===date);
+  edit(route,record?.id||'',{[personKey]:person,date,statut:'Présent'});
+}
+
+function filtered(k){
+  const query=q.toLowerCase();
+  const columns=modules[k].cols;
+  const filters=Object.entries(registerFilters);
+  const matrix=attendanceModules[k];
+  const tokens=matrix?attendanceSearchTokens(q):[];
+  const people=tokens.length?new Map(rows(matrix.roster).map(person=>[person.id,person])):null;
+  const records=rows(k).filter(record=>
+    filters.every(([key,value])=>String(record[key]??'')===value)&&
+    (columns.some(key=>String(val(k,record,key)).toLowerCase().includes(query))||
+      (people?.has(record[matrix.personKey])&&matchesAttendanceSearch(people.get(record[matrix.personKey]),tokens)))
+  );
+  if(sortKey)records.sort((a,b)=>String(val(k,a,sortKey)).localeCompare(String(val(k,b,sortKey)),'fr',{numeric:true})*sortDir);
+  return records;
+}
+function setRegisterFilter(key,value){
+  if(value)registerFilters[key]=value;
+  else delete registerFilters[key];
+  page=1;
+  tableBody();
+}
+function filterControls(k){
+  const module=modules[k];
+  const fields=module.cols.map(key=>module.fields.find(field=>field.key===key))
+    .filter(field=>field&&['select','ref'].includes(field.type));
+  const records=rows(k);
+  return fields.map(({key,label,type,options})=>{
+    const selected=registerFilters[key]||'';
+    const observed=records.map(record=>String(record[key]??'')).filter(Boolean);
+    const values=[...new Set([...(options||[]),...observed,...(selected?[selected]:[])])];
+    const choices=values.map(value=>[value,type==='ref'?val(k,{[key]:value},key):value])
+      .sort((a,b)=>a[1].localeCompare(b[1],'fr',{numeric:true}));
+    return `<label>${esc(label)}<select class="field" onchange="setRegisterFilter('${key}',this.value)"><option value="">Tous</option>${choices.map(([value,text])=>`<option value="${esc(value)}" ${value===selected?'selected':''}>${esc(text)}</option>`).join('')}</select></label>`;
+  }).join('');
+}
+function setRegisterSearch(value){
+  q=value;
+  page=1;
+  if(attendanceModules[route]){
+    attendanceModules[route].query=value;
+    saveNavigation();
+  }
+  tableBody();
+}
+function renderTable(){
+  const k=route,m=modules[k],matrix=attendanceModules[k];
+  if(matrix)q=matrix.query;
+  const actions=[
+    btn('Excel',`exportExcel('${k}')`,'file-excel',false),
+    btn('PDF',`exportPDF('${k}')`,'file-pdf',false)
+  ];
+  if(['eleves','employes'].includes(k))actions.push(btn('Importer',`$('importFile').click()`,'file-import',false));
+  if(attendanceModules[k])actions.unshift(btn('Matrice',`showAttendanceView('matrix')`,'table-cells',false));
+  if(k.startsWith('presences_'))actions.push(btn('Scanner QR',`scan('${k}')`,'qrcode'));
+  if(!m.readonly)actions.push(btn('Ajouter',`edit('${k}')`));
+  $('content').innerHTML=heading(m.title,m.desc,actions.join(''))+
+    `<div class="panel">
+      <div class="register-filters no-print">
+        ${filterControls(k)}
+        <label>Rechercher<span class="register-search block"><i class="fa-solid fa-search" aria-hidden="true"></i><input id="search" class="field" type="search" maxlength="100" placeholder="${matrix?'Nom ou matricule':'Saisir un mot-clé…'}" value="${esc(q)}" oninput="setRegisterSearch(this.value)"></span></label>
+        <input type="file" id="importFile" accept=".xlsx,.xls,.csv" hidden onchange="importExcel(event,'${k}')">
+      </div>
+      <div id="tableBody"></div>
+    </div>`;
+  tableBody();
+}
+function statusBadge(value){
+  const style=['Absent','Suspendu','Refusé'].includes(value)?'bg-red-100 text-red-700':
+    ['Retard','En attente'].includes(value)?'bg-amber-100 text-amber-700':'bg-emerald-100 text-emerald-700';
+  return `<span class="rounded px-2 py-0.5 text-xs font-medium ${style}">${esc(value)}</span>`;
+}
+function tableBody(){
+  const k=route,m=modules[k],records=filtered(k),pageSize=10;
+  const pages=Math.max(1,Math.ceil(records.length/pageSize));
+  page=Math.min(page,pages);
+  const pager=`<div class="register-pager no-print">
+    <div class="flex items-center gap-2">
+      <button type="button" aria-label="Page précédente" ${page===1?'disabled':''} onclick="page--;tableBody()"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+      <span>Page ${page} / ${pages}</span>
+      <button type="button" aria-label="Page suivante" ${page===pages?'disabled':''} onclick="page++;tableBody()"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+    </div>
+    <span role="status">${records.length} enregistrement${records.length>1?'s':''}</span>
+  </div>`;
+  const columns=m.cols.map(key=>{
+    const sorted=sortKey===key;
+    const direction=sortDir===1?'ascending':'descending';
+    const icon=sorted?(sortDir===1?'sort-up':'sort-down'):'sort opacity-40';
+    return `<th scope="col"${sorted?` aria-sort="${direction}"`:''}><button type="button" onclick="sortBy('${key}')">${esc(fieldLabel(k,key))} <i class="fa-solid fa-${icon}" aria-hidden="true"></i></button></th>`;
+  }).join('');
+  const matrix=attendanceModules[k];
+  const qrRoster=matrix?.roster||(['eleves','employes'].includes(k)?k:'');
+  const roster=matrix?new Map(rows(qrRoster).map(person=>[person.id,person])):null;
+  const entries=records.slice((page-1)*pageSize,page*pageSize).map(record=>{
+    const cells=m.cols.map(key=>{
+      const value=val(k,record,key);
+      return `<td>${key==='statut'?statusBadge(value):esc(value)}</td>`;
+    }).join('');
+    const args=[k,record.id].map(value=>esc(JSON.stringify(value))).join(',');
+    const qrPerson=matrix?roster.get(record[matrix.personKey]):qrRoster?record:null;
+    const qrAction=qrPerson?`<button type="button" class="row-qr-button" title="Code QR" aria-label="Afficher le code QR de ${esc(name(qrPerson))}" onclick="openPersonQR(${[qrRoster,qrPerson.id].map(value=>esc(JSON.stringify(value))).join(',')})">QR</button>`:'';
+    const sheetAction=matrix&&qrPerson?attendanceSheetButton(k,qrPerson,String(record.date||'').slice(0,7)):'';
+    const editActions=m.readonly?'':`<button type="button" title="Modifier" aria-label="Modifier" onclick="edit(${args})"><i class="fa-solid fa-pen" aria-hidden="true"></i></button><button type="button" title="Supprimer" aria-label="Supprimer" class="text-red-500" onclick="removeRecord(${args})"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>`;
+    return `<tr>${cells}<td class="row-actions"><button type="button" title="Consulter" aria-label="Consulter" onclick="detail(${args})"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>${qrAction}${sheetAction}${editActions}</td></tr>`;
+  }).join('');
+  const emptyMessage=q||Object.keys(registerFilters).length?'Aucun résultat.':
+    m.readonly?'Aucun enregistrement.':'Aucun enregistrement. Ajoutez une première donnée.';
+  $('tableBody').innerHTML=pager+`<div class="overflow-x-auto"><table class="w-full">
+    <thead><tr>${columns}<th scope="col">Actions</th></tr></thead>
+    <tbody>${entries||`<tr><td colspan="${m.cols.length+1}" class="!py-8 !text-center text-slate-500">${emptyMessage}</td></tr>`}</tbody>
+  </table></div>`;
+}
+function sortBy(f){sortDir=sortKey===f?-sortDir:1;sortKey=f;tableBody()}
+function openModal(t,body){$('modalContent').innerHTML=`<div class="modal-heading p-5 border-b flex justify-between items-center"><h2 class="font-bold text-lg">${esc(t)}</h2><button aria-label="Fermer" onclick="closeModal()" class="p-2"><i class="fa-solid fa-xmark"></i></button></div><div class="modal-body p-5">${body}</div>`;if(!$('modal').open)$('modal').showModal()}async function closeModal(){if(scanner){try{await scanner.stop();scanner.clear()}catch(e){}scanner=null}$('modal').close()}function formField(f,r){let v=r[f.key]??(f.type==='date'?today():f.key==='taux'?settings.rate:f.type==='number'?0:'');let opts=f.type==='ref'?rows(f.ref).map(x=>[x.id,name(x)]):f.options?.map(x=>[x,x]);return `<label class="block text-sm font-medium">${esc(f.label)}${opts?`<select name="${f.key}" class="field mt-1"><option value="">Sélectionner</option>${opts.map(([a,b])=>`<option value="${esc(a)}" ${String(v)===String(a)?'selected':''}>${esc(b)}</option>`).join('')}</select>`:f.type==='file'?`<input class="field mt-1" name="${f.key}" type="file" accept="image/*">`:`<input class="field mt-1" name="${f.key}" type="${f.type}" value="${esc(v)}" ${f.type==='number'?'min="0" step="any"':''} ${['nom','prenom','eleve','employe','classe','matiere','montant','date'].includes(f.key)?'required':''}>`}</label>`}function edit(k,id='',preset={}){let r=all(k).find(x=>x.id===id)||preset;openModal((id?'Modifier — ':'Ajouter — ')+title(k),`<form id="recordForm" onsubmit="saveRecord(event,'${k}','${id}')"><div class="grid sm:grid-cols-2 gap-4">${modules[k].fields.map(f=>formField(f,r)).join('')}</div><p id="error" class="text-red-600 text-sm mt-4" role="alert"></p><div class="flex justify-end gap-3 mt-6">${btn('Annuler','closeModal()','xmark',false)}<button class="primary rounded-lg px-5 py-2 font-semibold text-sm" type="submit">Enregistrer</button></div></form>`)}function validate(k,r,id){let required=modules[k].fields.filter(f=>f.type==='ref'||['nom','prenom','date'].includes(f.key));for(let f of required){if(!r[f.key]&&!(k==='eleves'&&f.key==='parent')&&!(k==='classes'&&f.key==='titulaire'))throw Error(f.label+' est obligatoire.')}if(k==='eleves'&&r.classe){let c=all('classes').find(x=>x.id===r.classe);if(c&&num(c.capacite)>0&&rows('eleves').filter(x=>x.classe===r.classe&&x.id!==id).length>=num(c.capacite))throw Error('Capacité maximale atteinte.')}if(k==='horaires'){if(!r.debut||!r.fin||r.debut>=r.fin)throw Error('Horaires invalides.');if(rows(k).some(x=>x.id!==id&&x.jour===r.jour&&x.debut<r.fin&&r.debut<x.fin&&(x.classe===r.classe||x.employe===r.employe||(r.salle&&x.salle===r.salle))))throw Error('Conflit de classe, enseignant ou salle.')}if(k.startsWith('presences_')){let f=k==='presences_eleves'?'eleve':'employe';if(rows(k).some(x=>x.id!==id&&x[f]===r[f]&&x.date===r.date))throw Error('Présence déjà enregistrée.');if(r.arrivee&&r.depart&&r.depart<r.arrivee)throw Error('Départ avant arrivée.')}if(k==='notes'&&(num(r.maximum)<=0||num(r.note)>num(r.maximum)))throw Error('Note ou maximum invalide.');if(k==='paiements'){if(num(r.montant)<=0||num(r.taux)<=0)throw Error('Montant ou taux invalide.');let f=all('frais_scolaires').find(x=>x.id===r.frais),e=all('eleves').find(x=>x.id===r.eleve);if(f?.classe!==e?.classe)throw Error('Frais non applicables à cette classe.');let paid=sum(rows(k).filter(x=>x.id!==id&&x.eleve===r.eleve&&x.frais===r.frais),usd);if(paid+usd(r)>num(f.montant)+.0001)throw Error('Le paiement dépasse le solde dû.')}if(k==='salaires'){if(!r.mois||net(r)<0||num(r.paye)>net(r))throw Error('Montants de paie invalides.');if(rows(k).some(x=>x.id!==id&&x.employe===r.employe&&x.mois===r.mois))throw Error('Paie déjà enregistrée pour ce mois.')}if(r.debut&&r.fin&&k!=='horaires'&&r.fin<r.debut)throw Error('Date de fin invalide.')}
+async function saveRecord(e,k,id){e.preventDefault();let form=e.target,b=form.querySelector('[type=submit]');b.disabled=true;try{let old=all(k).find(x=>x.id===id)||{},r={...old,id:id||uid(),year:settings.year};for(const f of modules[k].fields){let v=form.elements[f.key];if(f.type==='file'){if(v.files[0]){if(v.files[0].size>2e6)throw Error('Photo limitée à 2 Mo.');r[f.key]=await new Promise((resolve,reject)=>{let fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(v.files[0])})}}else r[f.key]=f.type==='number'?num(v.value):v.value.trim()}validate(k,r,id);if(!id&&['eleves','employes'].includes(k))r.matricule=(k==='eleves'?'EL':'EMP')+'-'+r.id.slice(0,8).toUpperCase();if(k==='paiements'&&!id)r.numero='REC-'+r.id.slice(0,8).toUpperCase();if(k==='presences_employes'&&r.arrivee&&r.statut==='Présent'&&r.arrivee>settings.start)r.statut='Retard';await put(k,r);if(k==='inscriptions'&&r.statut==='Validée'){let student=all('eleves').find(x=>x.id===r.eleve);if(student)await put('eleves',{...student,classe:r.classe,year:settings.year})}await log(k,id?'Modification':'Création',name(r)||r.id);await closeModal();draw();notify('Enregistrement effectué.')}catch(err){$('error').textContent=err.message||String(err)}finally{b.disabled=false}}
+async function removeRecord(k,id){
+  const record=rows(k).find(item=>item.id===id);
+  if(!record||!confirm('Supprimer cet enregistrement de la liste ?'))return;
+  try{
+    await put(k,{...record,archived:true,deletedAt:new Date().toISOString()});
+    await log(k,'Suppression',name(record)||id);
+    draw();
+    notify('Enregistrement déplacé dans la corbeille.');
+  }catch(error){
+    notify(error.message);
+  }
+}
+const personSheetSections={
+  eleves:{
+    identity:['Identité','id-card',['nom','postnom','prenom','sexe','naissance','lieu','nationalite']],
+    contact:['Coordonnées et responsable','address-book',['adresse','parent','telephone']],
+    school:['Scolarité','graduation-cap',['classe','ancienne','inscription','statut']]
+  },
+  employes:{
+    identity:['Identité','id-card',['nom','postnom','prenom','sexe','naissance','lieu','nationalite']],
+    contact:['Coordonnées','address-book',['adresse','telephone','email']],
+    work:['Fonction et formation','briefcase',['fonction','departement','diplome','specialisation']],
+    contract:['Contrat et statut','file-contract',['contrat','engagement','fin','salaire','statut']]
+  }
+};
+const bundledSheetFonts={
+  inter:['Inter',false],lato:['Lato',false],roboto:['Roboto',false],
+  opensans:['Open Sans',false],montserrat:['Montserrat',false],poppins:['Poppins',false],
+  nunito:['Nunito',false],raleway:['Raleway',false],worksans:['Work Sans',false],
+  dmsans:['DM Sans',false],barlow:['Barlow',false],archivo:['Archivo',false],
+  oswald:['Oswald',false],merriweather:['Merriweather',true],playfairdisplay:['Playfair Display',true],
+  lora:['Lora',true],librebaskerville:['Libre Baskerville',true]
+};
+const sheetFonts={
+  helvetica:['Helvetica / Arial','Arial, Helvetica, sans-serif'],
+  times:['Times New Roman','Times New Roman, Times, serif'],
+  courier:['Courier New','Courier New, Courier, monospace'],
+  ...Object.fromEntries(Object.entries(bundledSheetFonts).map(([key,[label,serif]])=>
+    [key,[label,'EduSheet-'+key+(serif?', Georgia, serif':', Arial, sans-serif')]]))
+};
+const sheetFontLoads=new Map();
+function loadSheetFont(key){
+  if(sheetFontLoads.has(key))return sheetFontLoads.get(key);
+  const pending=new Promise((resolve,reject)=>{
+    const cached=window.schoolSheetFontAssets?.[key];
+    if(cached){resolve(cached);return;}
+    const script=document.createElement('script');
+    script.src='./vendor/fonts/'+key+'.js';
+    script.onload=()=>{
+      script.remove();
+      const font=window.schoolSheetFontAssets?.[key];
+      if(font?.regular&&font?.bold)resolve(font);
+      else reject(Error('Données de police manquantes.'));
+    };
+    script.onerror=()=>{
+      script.remove();
+      reject(Error('Fichier de police introuvable.'));
+    };
+    document.head.append(script);
+  }).then(async font=>{
+    if(typeof FontFace==='function'&&document.fonts){
+      const faces=await Promise.all([['400',font.regular],['700',font.bold]].map(([weight,data])=>{
+        const bytes=Uint8Array.from(atob(data),character=>character.charCodeAt(0));
+        return new FontFace('EduSheet-'+key,bytes,{weight}).load();
+      }));
+      faces.forEach(face=>document.fonts.add(face));
+    }
+    return font;
+  }).catch(error=>{
+    sheetFontLoads.delete(key);
+    throw error;
+  });
+  sheetFontLoads.set(key,pending);
+  return pending;
+}
+function prepareSheetFont(key){
+  if(!Object.hasOwn(bundledSheetFonts,key))return;
+  loadSheetFont(key).catch(()=>{
+    notify('Impossible de charger la police '+sheetFonts[key][0]+'.');
+  });
+}
+function registerSheetPDFFont(doc,key,font){
+  for(const [style,data] of [['normal',font.regular],['bold',font.bold]]){
+    const filename=key+'-'+style+'.ttf';
+    doc.addFileToVFS(filename,data);
+    doc.addFont(filename,key,style);
+  }
+}
+function defaultSheetTemplate(k){
+  return {
+    format:'a4',orientation:'portrait',font:'helvetica',fontSize:12,shape:'rounded',
+    banner:'#14395b',accent:'#116f72',ink:'#20354a',showPhoto:true,showLogo:true,
+    blocks:Object.entries(personSheetSections[k]).map(([id,[title]],index)=>({
+      id,title,width:id==='identity'||id==='contract'?'full':'half',tone:index%2===0?'accent':'banner',visible:true
+    }))
+  };
+}
+function personSheetTemplate(k,saved=settings.personSheetTemplates?.[k]){
+  const template=defaultSheetTemplate(k);
+  if(!saved)return template;
+  for(const [key,options] of Object.entries({
+    format:['a4','a5'],orientation:['portrait','landscape'],font:Object.keys(sheetFonts),
+    fontSize:[10,12,14,16],shape:['square','rounded']
+  })){
+    if(options.includes(saved[key]))template[key]=saved[key];
+  }
+  for(const key of ['banner','accent','ink']){
+    if(/^#[0-9a-f]{6}$/i.test(saved[key]))template[key]=saved[key];
+  }
+  for(const key of ['showPhoto','showLogo']){
+    if(typeof saved[key]==='boolean')template[key]=saved[key];
+  }
+  if(!Array.isArray(saved.blocks))return template;
+  const remaining=new Map(template.blocks.map(block=>[block.id,block]));
+  const blocks=[];
+  for(const item of saved.blocks){
+    const block=remaining.get(item?.id);
+    if(!block)continue;
+    remaining.delete(block.id);
+    if(typeof item.title==='string'&&item.title.trim())block.title=item.title.trim().slice(0,70);
+    if(['full','half'].includes(item.width))block.width=item.width;
+    if(['banner','accent'].includes(item.tone))block.tone=item.tone;
+    if(typeof item.visible==='boolean')block.visible=item.visible;
+    blocks.push(block);
+  }
+  template.blocks=[...blocks,...remaining.values()];
+  return template;
+}
+function sheetRgb(hex){
+  return hex.slice(1).match(/../g).map(channel=>Number.parseInt(channel,16));
+}
+function sheetContrast(hex){
+  const [red,green,blue]=sheetRgb(hex).map(channel=>{
+    const normalized=channel/255;
+    return normalized<=.04045?normalized/12.92:((normalized+.055)/1.055)**2.4;
+  });
+  return .2126*red+.7152*green+.0722*blue>.179?'#17243a':'#ffffff';
+}
+function personSheetData(k,record,template=personSheetTemplate(k),example={}){
+  return {
+    template,
+    title:'Fiche de renseignements – '+modules[k].sing,
+    school:settings.school,
+    year:record.year||settings.year,
+    matricule:record.matricule||'—',
+    photo:template.showPhoto&&/^data:image\//i.test(record.photo||'')?record.photo:'',
+    logo:template.showLogo?schoolLogoSource(settings.logo):'',
+    sections:template.blocks.filter(block=>block.visible).map(block=>{
+      const [,icon,keys]=personSheetSections[k][block.id];
+      return {...block,icon,fields:keys.map(key=>{
+        const value=example[key]??val(k,record,key);
+        return [fieldLabel(k,key),value===''?'—':value];
+      })};
+    })
+  };
+}
+function attendanceMonthLabel(month){
+  return new Date(month+'-01T00:00:00Z').toLocaleDateString('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'});
+}
+function attendanceMonthRecords(k,month){
+  return rows(k).filter(record=>typeof record.date==='string'&&record.date.startsWith(month+'-'));
+}
+function personSheetForPeriod(k,record,month){
+  const sheet=personSheetData(k,record);
+  if(!validAttendanceMonth(month))return sheet;
+  const attendanceKey='presences_'+k;
+  const {personKey}=attendanceModules[attendanceKey];
+  const daily=new Map();
+  for(const pointage of attendanceMonthRecords(attendanceKey,month)){
+    if(pointage[personKey]===record.id)daily.set(pointage.date,pointage);
+  }
+  const pointages=[...daily.values()]
+    .filter(pointage=>pointage.statut==='Présent'||pointage.statut==='Absent')
+    .sort((a,b)=>a.date.localeCompare(b.date));
+  const present=pointages.filter(pointage=>pointage.statut==='Présent').length;
+  const fields=[['Période',attendanceMonthLabel(month)],['Présences',present],['Absences',pointages.length-present,'Absent']];
+  const dailyFields=pointages.map(pointage=>{
+    const date=pointage.date.split('-').reverse().join('/');
+    const info=[pointage.statut];
+    if(pointage.arrivee)info.push('Arrivée '+pointage.arrivee);
+    if(pointage.depart)info.push('Départ '+pointage.depart);
+    if(pointage.motif)info.push(pointage.motif);
+    return [date,info.join(' · '),pointage.statut];
+  });
+  sheet.sections.push(
+    {id:'attendance-summary',title:'Rapport de présence et d’absence',icon:'calendar-check',
+      width:'full',tone:'accent',fields},
+    {id:'attendance-daily',title:'Détail des pointages',icon:'clipboard-list',
+      width:'full',tone:'banner',fields:dailyFields.length?dailyFields:[['Pointages','Aucune présence ni absence pour cette période.']]}
+  );
+  return sheet;
+}
+function recordDetailActions(k,id,month=''){
+  const parameters=month?[k,id,month]:[k,id];
+  const args=parameters.map(value=>esc(JSON.stringify(value))).join(',');
+  return `<div class="flex flex-wrap gap-2 mt-3 no-print">${btn('Imprimer','window.print()','print',false)}${btn('Télécharger PDF',`recordPDF(${args})`,'file-pdf')}</div>`;
+}
+function personSheetMarkup(sheet,personName,{editing=false,selected=''}={}){
+  const template=sheet.template;
+  const styles=[
+    '--sheet-navy:'+template.banner,'--sheet-teal:'+template.accent,'--sheet-ink:'+template.ink,
+    '--sheet-banner-text:'+sheetContrast(template.banner),'--sheet-accent-text:'+sheetContrast(template.accent),
+    '--sheet-font:'+sheetFonts[template.font][1],'--sheet-size:'+template.fontSize+'px',
+    '--sheet-radius:'+(template.shape==='rounded'?'6px':'0')
+  ].join(';');
+  return `<article class="person-sheet" data-format="${template.format}" data-orientation="${template.orientation}" style="${esc(styles)}">
+    <div class="person-sheet-banner">
+      ${sheet.logo?`<img src="${esc(sheet.logo)}" alt="">`:''}
+      <div>
+        <h3>${esc(sheet.title)}</h3>
+        <div class="person-sheet-meta">${esc(sheet.school)} · Année scolaire ${esc(sheet.year)} · Matricule ${esc(sheet.matricule)}</div>
+      </div>
+    </div>
+    <div class="person-sheet-sections">
+      ${sheet.sections.map(({id,title,icon,fields,width,tone})=>`<section class="person-sheet-section${width==='full'?' wide':''}${tone==='accent'?' accent':''}" ${editing?`draggable="true" data-sheet-block="${id}" data-selected="${id===selected}"`:''}>
+        <h4><i class="fa-solid fa-${icon}" aria-hidden="true"></i>${esc(title)}</h4>
+        <div class="person-sheet-section-body">
+          <dl class="person-sheet-fields">${fields.map(([label,value,status])=>`<div${status==='Absent'?' class="attendance-absence"':''}><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+          ${id==='identity'&&template.showPhoto?`<div class="person-sheet-photo">${sheet.photo?
+            `<img src="${esc(sheet.photo)}" alt="Photo de ${esc(personName)}">`:
+            '<i class="fa-solid fa-user text-xl" aria-hidden="true"></i>'}</div>`:''}
+        </div>
+      </section>`).join('')}
+    </div>
+    ${editing?'':`<div class="person-sheet-qr"><div id="qr" aria-label="Code QR de pointage"></div><span>Code QR de pointage</span></div>`}
+  </article>`;
+}
+function openPersonSheet(k,record,month=''){
+  const sheet=personSheetForPeriod(k,record,month),personName=name(record);
+  openModal(personName||sheet.title,personSheetMarkup(sheet,personName)+recordDetailActions(k,record.id,month));
+  prepareSheetFont(sheet.template.font);
+  renderPersonQR($('qr'),personQRPayload(k,record),84);
+}
+function detail(k,id){
+  const record=all(k).find(item=>item.id===id);
+  if(!record)return;
+  if(personSheetSections[k]){
+    openPersonSheet(k,record);
+    return;
+  }
+  openModal(title(k)+' — '+(name(record)||record.numero||''),`
+    <div class="grid sm:grid-cols-2 gap-3">
+      ${modules[k].fields.filter(field=>field.type!=='file').map(field=>`<div class="panel p-3">
+        <div class="text-xs text-slate-500">${esc(field.label)}</div>
+        <div class="text-sm font-medium mt-1">${esc(val(k,record,field.key))}</div>
+      </div>`).join('')}
+    </div>${recordDetailActions(k,id)}`);
+}
+function personQRRevision(person){
+  return Number.isSafeInteger(person.qrRevision)&&person.qrRevision>1?person.qrRevision:1;
+}
+function personQRPayload(roster,person){
+  const revision=personQRRevision(person);
+  const base=roster+':'+person.id;
+  return revision===1?base:base+':v'+revision;
+}
+function findAttendancePerson(roster,text){
+  const code=String(text).trim();
+  const versioned=code.match(/^(.+):v([1-9]\d*)$/);
+  return rows(roster).find(person=>{
+    const base=roster+':'+person.id;
+    if(code===person.id||code===person.matricule||code===base)return true;
+    return versioned?.[1]===base&&Number(versioned[2])<=personQRRevision(person);
+  });
+}
+function renderPersonQR(target,payload,size){
+  target.replaceChildren();
+  if(typeof window.QRCode!=='function'){
+    target.textContent='La bibliothèque QR est indisponible.';
+    return false;
+  }
+  try{
+    new window.QRCode(target,{text:payload,width:size,height:size});
+    return true;
+  }catch(error){
+    console.error('Erreur de génération du code QR',error);
+    target.textContent='Impossible de générer le code QR.';
+    return false;
+  }
+}
+function openPersonQR(roster,id){
+  const person=rows(roster).find(record=>record.id===id);
+  if(!person)return;
+  const payload=personQRPayload(roster,person);
+  openModal('Code QR — '+name(person),`
+    <div class="text-center">
+      <div id="personQr" class="person-qr-preview" data-roster="${esc(roster)}" data-person="${esc(id)}" aria-label="Code QR de ${esc(name(person))}"></div>
+      <p class="mt-2 text-sm text-slate-500">${esc(person.matricule||'')}</p>
+      <p id="personQrStatus" role="status" class="mt-2 text-sm text-slate-500">Version ${personQRRevision(person)}</p>
+      <div class="mt-4 no-print">${btn('Régénérer le QR','regeneratePersonQR(this)','qrcode')}</div>
+    </div>`);
+  renderPersonQR($('personQr'),payload,184);
+}
+async function regeneratePersonQR(button){
+  const qr=$('personQr'),status=$('personQrStatus');
+  if(!qr||button.disabled)return;
+  const {roster,person:id}=qr.dataset;
+  const person=rows(roster).find(record=>record.id===id);
+  if(!person||typeof window.QRCode!=='function'){
+    status.textContent='Impossible de régénérer le code QR.';
+    return;
+  }
+  button.disabled=true;
+  status.textContent='Régénération en cours…';
+  try{
+    const updated={...person,qrRevision:personQRRevision(person)+1};
+    await put(roster,updated,{keepPosition:true});
+    if(qr!==$('personQr'))return;
+    const rendered=renderPersonQR(qr,personQRPayload(roster,updated),184);
+    status.textContent=rendered?'Nouveau code QR · Version '+updated.qrRevision:'Impossible d’afficher le nouveau code QR.';
+  }catch(error){
+    console.error('Erreur de régénération du code QR',error);
+    if(qr===$('personQr'))status.textContent='Impossible d’enregistrer le nouveau code QR.';
+  }finally{
+    button.disabled=false;
+  }
+}
+function downloadPDF(filename,options,render){
+  const JsPDF=window.jspdf?.jsPDF;
+  if(typeof JsPDF!=='function'||typeof JsPDF.API?.autoTable!=='function'){
+    notify('Export PDF indisponible. Vérifiez que le dossier vendor/pdf est présent à côté de index.html.');
+    return;
+  }
+  try{
+    const doc=new JsPDF(options);
+    render(doc);
+    doc.save(filename.replace(/[^a-zA-Z0-9À-ÿ]+/g,'_')+'.pdf');
+  }catch(error){
+    console.error('Erreur d’export PDF',error);
+    notify('Impossible de générer le fichier PDF.');
+  }
+}
+function pdfDoc(title,headers,data,{orientation='portrait',details=[],table={}}={}){
+  downloadPDF(title,{orientation},doc=>{
+    doc.setFontSize(18);
+    doc.text(settings.school,14,18);
+    doc.setFontSize(11);
+    doc.text(settings.address||'',14,25);
+    doc.setFontSize(15);
+    doc.text(title,14,36);
+    let startY=43;
+    if(details.length){
+      doc.setFontSize(9);
+      const lines=details.flatMap(detail=>doc.splitTextToSize(detail,doc.internal.pageSize.getWidth()-28));
+      doc.text(lines,14,43);
+      startY+=lines.length*5;
+    }
+    doc.autoTable({
+      head:[headers],body:data,startY,
+      styles:{fontSize:8,overflow:'linebreak'},headStyles:{fillColor:[37,99,235]},
+      ...table
+    });
+  });
+}
+function drawPersonSheetImage(doc,source,x,y,width,height){
+  if(!/^data:image\/(png|jpeg|webp|gif|bmp);base64,/i.test(source))return false;
+  try{
+    const image=doc.getImageProperties(source);
+    const scale=Math.min(width/image.width,height/image.height);
+    const w=image.width*scale,h=image.height*scale;
+    doc.addImage(source,image.fileType,x+(width-w)/2,y+(height-h)/2,w,h);
+    return true;
+  }catch{
+    return false;
+  }
+}
+function sheetSectionRows(sections){
+  const rows=[];
+  for(const section of sections){
+    const previous=rows.at(-1);
+    if(section.width==='half'&&previous?.length===1&&previous[0].width==='half')previous.push(section);
+    else rows.push([section]);
+  }
+  return rows;
+}
+function planSheetPDFBlock(doc,sheet,section,x,width){
+  const template=sheet.template;
+  const photo=section.id==='identity'&&template.showPhoto;
+  const photoWidth=photo?Math.min(44,width*.36):0;
+  const tableWidth=width-photoWidth;
+  const columns=tableWidth<65?1:2;
+  const cellWidth=tableWidth/columns;
+  const fontSize=template.fontSize*.75;
+  const padding=1.8;
+  const body=[];
+  for(let index=0;index<section.fields.length;index+=columns){
+    body.push(Array.from({length:columns},(_,column)=>{
+      const field=section.fields[index+column];
+      const content=field?field.slice(0,2).join('\n'):'';
+      return field?.[2]==='Absent'?{content,styles:{textColor:sheetRgb('#b4232c')}}:{content};
+    }));
+  }
+  doc.setFont(template.font,'bold');
+  doc.setFontSize(fontSize);
+  const lineHeight=fontSize*doc.getLineHeightFactor()/doc.internal.scaleFactor;
+  const titleLines=doc.splitTextToSize(section.title,tableWidth-2*padding).length;
+  doc.setFont(template.font,'normal');
+  const height=body.reduce((total,row)=>{
+    const lines=Math.max(...row.map(({content})=>doc.splitTextToSize(content,cellWidth-2*padding).length));
+    return total+lines*lineHeight+2*padding;
+  },titleLines*lineHeight+2*padding);
+  const photoHeight=photo?photoWidth*1.22:0;
+  return {section,x,width,tableWidth,body,columns,cellWidth,fontSize,padding,photoWidth,photoHeight,
+    height:Math.max(height,photoHeight)+2};
+}
+function renderSheetPDFBlock(doc,sheet,block,y,margin){
+  const {template}=sheet;
+  const {section,x,width,tableWidth,body,columns,cellWidth,fontSize,padding,photoWidth,photoHeight}=block;
+  const color=template[section.tone];
+  const line=[200,216,226];
+  const page=doc.getCurrentPageInfo().pageNumber;
+  if(photoWidth){
+    const photoX=x+width-photoWidth+2;
+    doc.setDrawColor(...line);
+    doc.rect(photoX,y,photoWidth-2,photoHeight);
+    if(!drawPersonSheetImage(doc,sheet.photo,photoX+1,y+1,photoWidth-4,photoHeight-2)){
+      doc.setFont(template.font,'normal');
+      doc.setFontSize(7);
+      doc.setTextColor(...sheetRgb(template.ink));
+      doc.text('Photo',photoX+(photoWidth-2)/2,y+photoHeight/2,{align:'center'});
+    }
+  }
+  doc.autoTable({
+    head:[[{content:section.title,colSpan:columns}]],body,startY:y,
+    theme:'grid',tableWidth,rowPageBreak:'avoid',
+    margin:{top:margin,right:doc.internal.pageSize.getWidth()-x-tableWidth,bottom:margin,left:x},
+    styles:{font:template.font,fontSize,cellPadding:padding,overflow:'linebreak',
+      textColor:sheetRgb(template.ink),lineColor:line},
+    headStyles:{fillColor:sheetRgb(color),textColor:sheetRgb(sheetContrast(color))},
+    bodyStyles:{fillColor:section.tone==='accent'?[241,248,248]:[244,248,251]},
+    columnStyles:Object.fromEntries(Array.from({length:columns},(_,index)=>[index,{cellWidth}]))
+  });
+  const photoBottom=page===doc.getCurrentPageInfo().pageNumber?y+photoHeight:0;
+  return Math.max(doc.lastAutoTable.finalY,photoBottom);
+}
+function downloadPersonSheet(k,record,month=''){
+  const sheet=personSheetForPeriod(k,record,month),template=sheet.template;
+  const period=validAttendanceMonth(month)?'Présences '+month:'';
+  const filename=[sheet.title,name(record),period].filter(Boolean).join(' - ');
+  const exportSheet=font=>downloadPDF(filename,{orientation:template.orientation,format:template.format},doc=>{
+    if(font)registerSheetPDFFont(doc,template.font,font);
+    const margin=template.format==='a5'?10:14,gap=5;
+    const width=doc.internal.pageSize.getWidth()-2*margin;
+    const bottom=doc.internal.pageSize.getHeight()-margin;
+    const textX=sheet.logo?margin+25:margin+5;
+    const textWidth=width-(textX-margin)-5;
+    const titleSize=template.fontSize+3;
+    doc.setFont(template.font,'bold');
+    doc.setFontSize(titleSize);
+    const titleLines=doc.splitTextToSize(sheet.title,textWidth);
+    doc.setFont(template.font,'normal');
+    doc.setFontSize(template.fontSize*.75);
+    const metadata=doc.splitTextToSize(
+      sheet.school+' · Année scolaire '+sheet.year+' · Matricule '+sheet.matricule,textWidth);
+    const titleHeight=titleLines.length*titleSize*.42;
+    const bannerHeight=Math.max(sheet.logo?22:0,10+titleHeight+metadata.length*template.fontSize*.34);
+    doc.setFillColor(...sheetRgb(template.banner));
+    if(template.shape==='rounded')doc.roundedRect(margin,margin,width,bannerHeight,2,2,'F');
+    else doc.rect(margin,margin,width,bannerHeight,'F');
+    doc.setFillColor(...sheetRgb(template.accent));
+    doc.rect(margin,margin+bannerHeight,width,2,'F');
+    if(sheet.logo){
+      doc.setFillColor(255);
+      doc.rect(margin+3,margin+3,18,16,'F');
+      drawPersonSheetImage(doc,sheet.logo,margin+4,margin+4,16,14);
+    }
+    doc.setTextColor(...sheetRgb(sheetContrast(template.banner)));
+    doc.setFont(template.font,'bold');
+    doc.setFontSize(titleSize);
+    doc.text(titleLines,textX,margin+7);
+    doc.setFont(template.font,'normal');
+    doc.setFontSize(template.fontSize*.75);
+    doc.text(metadata,textX,margin+7+titleHeight);
+    let y=margin+bannerHeight+7;
+    const half=(width-gap)/2;
+    for(const sections of sheetSectionRows(sheet.sections)){
+      const blocks=sections.map((section,index)=>
+        planSheetPDFBlock(doc,sheet,section,margin+index*(half+gap),section.width==='half'?half:width));
+      const height=Math.max(...blocks.map(block=>block.height));
+      if(y+height>bottom&&y>margin){
+        doc.addPage();
+        y=margin;
+      }
+      const startPage=doc.getCurrentPageInfo().pageNumber;
+      let lastPage=startPage,lastY=y;
+      for(const block of blocks){
+        doc.setPage(startPage);
+        const endY=renderSheetPDFBlock(doc,sheet,block,y,margin);
+        const endPage=doc.getCurrentPageInfo().pageNumber;
+        if(endPage>lastPage||(endPage===lastPage&&endY>lastY)){
+          lastPage=endPage;
+          lastY=endY;
+        }
+      }
+      doc.setPage(lastPage);
+      y=lastY+gap;
+    }
+  });
+  if(!Object.hasOwn(bundledSheetFonts,template.font))return exportSheet();
+  return loadSheetFont(template.font).then(exportSheet,()=>{
+    notify('Export PDF impossible. La police '+sheetFonts[template.font][0]+' est indisponible.');
+  });
+}
+function exportPDF(k){pdfDoc(title(k),modules[k].cols.map(f=>fieldLabel(k,f)),filtered(k).map(r=>modules[k].cols.map(f=>val(k,r,f))))}
+function recordPDF(k,id,month=''){
+  const record=all(k).find(item=>item.id===id);
+  if(!record)return;
+  if(personSheetSections[k]){
+    return downloadPersonSheet(k,record,month);
+  }
+  pdfDoc(title(k),['Champ','Valeur'],modules[k].fields.filter(field=>field.type!=='file')
+    .map(field=>[field.label,val(k,record,field.key)]));
+}
+function exportExcel(k){if(!window.XLSX)return notify('Bibliothèque Excel indisponible.');let wb=XLSX.utils.book_new(),ws=XLSX.utils.json_to_sheet(filtered(k).map(r=>Object.fromEntries(modules[k].cols.map(f=>[fieldLabel(k,f),val(k,r,f)]))));XLSX.utils.book_append_sheet(wb,ws,'Données');XLSX.writeFile(wb,k+'.xlsx')}async function importExcel(e,k){try{if(!window.XLSX)throw Error('Bibliothèque Excel indisponible.');let wb=XLSX.read(await e.target.files[0].arrayBuffer()),a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]),count=0;for(let x of a){let r={id:uid(),year:settings.year};for(let f of modules[k].fields){let v=x[f.key]??x[f.label];if(v!==undefined){if(f.type==='ref')v=rows(f.ref).find(y=>y.id===v||name(y)===v)?.id||'';r[f.key]=f.type==='number'?num(v):String(v)}}try{validate(k,r,'');r.matricule=(k==='eleves'?'EL':'EMP')+'-'+r.id.slice(0,8).toUpperCase();await put(k,r);count++}catch(err){}}draw();notify(`${count}/${a.length} lignes importées (lignes invalides ignorées).`)}catch(err){notify(err.message)}}
+async function scan(k){openModal('Pointage QR code',`<div id="reader" class="max-w-md mx-auto"></div><form class="mt-4 flex gap-2" onsubmit="event.preventDefault();handleScan('${k}',this.code.value)"><input name="code" class="field" placeholder="Identifiant QR ou matricule" required><button class="primary rounded-lg px-3">Pointer</button></form><p class="text-xs text-slate-500 mt-3">Caméra : HTTPS ou localhost et autorisation requise.</p>`);if(window.Html5Qrcode){try{scanner=new Html5Qrcode('reader');await scanner.start({facingMode:'environment'},{fps:8,qrbox:200},text=>handleScan(k,text),()=>{})}catch(e){notify('Caméra indisponible, utilisez le champ manuel.')}}}let scanning=false;async function handleScan(k,text){if(scanning)return;scanning=true;try{let target=k==='presences_eleves'?'eleves':'employes',field=target==='eleves'?'eleve':'employe',r=findAttendancePerson(target,text);if(!r)throw Error('QR code inconnu.');let old=rows(k).find(x=>x[field]===r.id&&x.date===today());if(old){if(target==='eleves'||old.depart)throw Error('Pointage déjà enregistré.');if(!confirm('Enregistrer le départ de '+name(r)+' ?'))return;await put(k,{...old,depart:now()})}else await put(k,{id:uid(),year:settings.year,[field]:r.id,date:today(),arrivee:now(),statut:now()>settings.start?'Retard':'Présent'});await log(k,'Pointage',name(r));await closeModal();draw();notify('Pointage enregistré.')}catch(e){notify(e.message)}finally{scanning=false}}
+function charges(){let a=rows('salaires');$('content').innerHTML=heading('Charges salariales','Coût du personnel et état de la paie',btn('Voir les salaires',"go('salaires')",'money-check'))+stats([['Salaire brut',money(sum(a,r=>num(r.base)+num(r.primes)+num(r.indemnites)+num(r.heures)))],['Charges patronales',money(sum(a,r=>r.charges))],['Net à payer',money(sum(a,net))],['Reste à payer',money(sum(a,r=>net(r)-num(r.paye)))]] )+summaryTable(['Employé','Mois','Net USD','Payé USD','Charges USD'],a.map(r=>[refName('employes',r.employe),r.mois,money(net(r)),money(r.paye),money(r.charges)]))}function summaryTable(h,a){return `<div class="panel overflow-x-auto"><table class="w-full text-sm"><thead><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${a.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}">Aucune donnée</td></tr>`}</tbody></table></div>`}function comptabilite(){let t=totals();$('content').innerHTML=heading('Comptabilité et trésorerie','Flux de caisse réellement encaissés et décaissés',btn('Nouvelle dépense',"go('depenses');edit('depenses')"))+stats([['Encaissements scolaires',money(t.p)],['Autres recettes',money(t.r)],['Décaissements',money(t.s+t.d)],['Solde disponible',money(t.balance)]])+summaryTable(['Origine','Entrée USD','Sortie USD'],[['Paiements scolaires',money(t.p),'—'],['Autres recettes',money(t.r),'—'],['Salaires','—',money(t.s)],['Dépenses','—',money(t.d)]])}function result(e,p){let a=rows('notes').filter(r=>r.eleve===e.id&&r.statut==='Validé'&&(!p||r.periode===p)),g={};for(let r of a){let o=g[r.matiere]??={n:0,m:0};o.n+=num(r.note);o.m+=num(r.maximum)}let data=Object.entries(g).map(([id,v])=>{let c=num(all('matieres').find(x=>x.id===id)?.coefficient)||1;return [refName('matieres',id),v.n,v.m,v.m?v.n/v.m*100:0,c]});let w=sum(data,x=>x[4]);return {data,avg:w?sum(data,x=>x[3]*x[4])/w:0}}function bulletins(){$('content').innerHTML=heading('Bulletins scolaires','Résultats validés et moyennes pondérées')+`<div class="panel p-4 mb-4"><label class="text-sm">Période <select id="period" class="field !w-auto ml-3" onchange="bulletinTable()"><option value="">Année complète</option>${[1,2,3,4,5,6].map(i=>`<option>${i}</option>`).join('')}</select></label></div><div id="bulletinTable"></div>`;bulletinTable()}function bulletinTable(){let p=$('period').value;$('bulletinTable').innerHTML=`<div class="panel overflow-x-auto"><table class="w-full text-sm"><thead><tr><th>Élève</th><th>Classe</th><th>Moyenne</th><th>Bulletin</th></tr></thead><tbody>${rows('eleves').map(e=>`<tr><td>${esc(name(e))}</td><td>${esc(refName('classes',e.classe))}</td><td>${result(e,p).avg.toFixed(2)} %</td><td>${btn('PDF',`bulletinPDF('${e.id}')`,'file-pdf',false)}</td></tr>`).join('')}</tbody></table></div>`}function bulletinPDF(id){let e=all('eleves').find(x=>x.id===id),p=$('period').value,r=result(e,p);pdfDoc('Bulletin – '+name(e),['Matière','Points','Maximum','%','Coef.'],[...r.data.map(x=>[x[0],x[1],x[2],x[3].toFixed(2),x[4]]),['Moyenne générale','','',r.avg.toFixed(2),'']])}
+function groupedCards(renderCard){
+  return groups.map(([label,keys])=>{
+    const cards=keys.map(renderCard).join('');
+    return cards? `<section class="mb-6"><h2 class="font-semibold mb-3">${label}</h2><div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">${cards}</div></section>` : '';
+  }).join('');
+}
+function documents(){
+  const labels={
+    employes:'Fiches et cartes professionnelles',
+    presences_employes:'Registre du personnel',
+    salaires:'Fiches de paie',
+    eleves:'Fiches et cartes scolaires',
+    presences_eleves:'Registre des élèves',
+    bulletins:'Bulletins scolaires',
+    paiements:'Reçus de paiement',
+    horaires:'Emplois du temps'
+  };
+  $('content').innerHTML=heading('Documents administratifs','Générez des documents à partir des dossiers enregistrés.')+groupedCards(k=>labels[k]?
+    `<button type="button" class="panel p-5 text-left" onclick="go('${k}')"><i aria-hidden="true" class="fa-solid fa-file-pdf text-blue-600 text-xl mb-3"></i><div class="font-semibold">${labels[k]}</div></button>` : '');
+}
+function rapports(){
+  $('content').innerHTML=heading('Rapports et statistiques','Sélectionnez un registre à exporter.')+groupedCards(k=>modules[k]?
+    `<div class="panel p-4"><b class="text-sm">${title(k)}</b><p class="text-xs text-slate-500 my-2">${rows(k).length} enregistrement(s)</p><div class="flex gap-2">${btn('Excel',`exportExcel('${k}')`,'file-excel',false)}${btn('PDF',`exportPDF('${k}')`,'file-pdf',false)}</div></div>` : '');
+}
+function trashRecordLabel(k,record){
+  const identifiers=[name(record),record.numero,record.matricule].filter(Boolean);
+  if(identifiers.length)return identifiers.join(' · ');
+  return modules[k].cols.map(key=>val(k,record,key))
+    .filter(value=>value!==''&&value!=='—').slice(0,3).join(' · ')||record.id;
+}
+function corbeille(){
+  const deleted=Object.keys(modules).filter(k=>!modules[k].readonly).flatMap(k=>all(k)
+    .filter(record=>record.archived&&inSchoolYear(k,record))
+    .map(record=>({k,record})));
+  deleted.sort((a,b)=>(b.record.deletedAt||'').localeCompare(a.record.deletedAt||''));
+  $('content').innerHTML=heading('Corbeille','Éléments supprimés. Changez d’année scolaire en haut de la page pour consulter une autre année.')+
+    `<div class="panel overflow-x-auto">
+      <table class="w-full">
+        <thead><tr><th scope="col">Élément</th><th scope="col">Rubrique</th><th scope="col">Année scolaire</th><th scope="col">Supprimé le</th><th scope="col">Actions</th></tr></thead>
+        <tbody>${deleted.map(({k,record})=>{
+          const args=[k,record.id].map(value=>esc(JSON.stringify(value))).join(',');
+          const date=new Date(record.deletedAt||'');
+          const removedAt=Number.isNaN(date.getTime())?'—':date.toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
+          return `<tr>
+            <td>${esc(trashRecordLabel(k,record))}</td><td>${esc(title(k))}</td>
+            <td>${esc(record.year||'—')}</td><td>${esc(removedAt)}</td>
+            <td>${btn('Restaurer',`restoreRecord(${args},this)`,'rotate-left',false)}</td>
+          </tr>`;
+        }).join('')||'<tr><td colspan="5" class="!py-8 !text-center text-slate-500">La corbeille est vide.</td></tr>'}</tbody>
+      </table>
+    </div>`;
+}
+async function restoreRecord(k,id,button){
+  const module=modules[k];
+  const record=module&&!module.readonly&&all(k).find(item=>item.id===id&&item.archived&&inSchoolYear(k,item));
+  if(!record||button.disabled)return;
+  button.disabled=true;
+  try{
+    validate(k,record,id);
+    const restored={...record,archived:false};
+    delete restored.deletedAt;
+    await put(k,restored,{keepPosition:true});
+    draw();
+    try{
+      await log(k,'Restauration',trashRecordLabel(k,record));
+      notify('Enregistrement restauré.');
+    }catch(error){
+      console.error('Erreur de journalisation de la restauration',error);
+      notify('Enregistrement restauré. Le journal n’a pas pu être mis à jour.');
+    }
+  }catch(error){
+    notify('Restauration impossible. '+error.message);
+  }finally{
+    button.disabled=false;
+  }
+}
+const sheetExample={
+  nom:'Mbuyi',postnom:'Ilunga',prenom:'Camille',sexe:'F',naissance:'2011-05-18',
+  lieu:'Kinshasa',nationalite:'Congolaise',adresse:'12, avenue de l’École',
+  telephone:'+243 000 000 000',email:'camille@example.com',classe:'6e primaire A',
+  ancienne:'École du Parc',inscription:'2026-09-01',parent:'Marie Mbuyi',
+  fonction:'Enseignante',departement:'Pédagogie',diplome:'Licence',specialisation:'Mathématiques',
+  contrat:'CDI',engagement:'2025-09-01',fin:'—',salaire:'350',statut:'Actif'
+};
+let sheetDesignerType='eleves',sheetDesignerSelection='identity',sheetDragSource='';
+const sheetDrafts={};
+function currentSheetDraft(){
+  return sheetDrafts[sheetDesignerType]??=personSheetTemplate(sheetDesignerType);
+}
+function sheetChoice(label,key,items,value){
+  return `<label>${label}<select class="field" onchange="setSheetDesignerOption('${key}',this.value)">${items.map(([id,text])=>
+    `<option value="${id}" ${id===value?'selected':''}>${text}</option>`).join('')}</select></label>`;
+}
+function renderSheetDesigner(){
+  const draft=currentSheetDraft();
+  const block=draft.blocks.find(item=>item.id===sheetDesignerSelection)||draft.blocks[0];
+  $('content').innerHTML=heading('Modèles des fiches','Personnalisez les fiches des élèves et des employés.',
+    btn('Paramètres',`go('settings')`,'arrow-left',false))+
+    `<div class="sheet-designer">
+      <section class="panel sheet-designer-controls">
+        <h2>Document</h2>
+        <div class="sheet-designer-options">
+          ${sheetChoice('Type de fiche','type',[['eleves','Élève'],['employes','Employé']],sheetDesignerType)}
+          ${sheetChoice('Format','format',[['a4','A4'],['a5','A5']],draft.format)}
+          ${sheetChoice('Orientation','orientation',[['portrait','Portrait'],['landscape','Paysage']],draft.orientation)}
+          ${sheetChoice('Police','font',Object.entries(sheetFonts).map(([key,[title]])=>[key,title]),draft.font)}
+          ${sheetChoice('Taille du texte','fontSize',[[10,'Compacte'],[12,'Standard'],[14,'Grande'],[16,'Très grande']],draft.fontSize)}
+          ${sheetChoice('Coins','shape',[['rounded','Arrondis'],['square','Carrés']],draft.shape)}
+          ${[['banner','Bandeau'],['accent','Accent'],['ink','Texte']].map(([key,label])=>
+            `<label>${label}<input class="field" type="color" value="${draft[key]}" oninput="setSheetDesignerOption('${key}',this.value)"></label>`).join('')}
+          <label><input type="checkbox" ${draft.showLogo?'checked':''} onchange="setSheetDesignerOption('showLogo',this.checked)"> Logo</label>
+          <label><input type="checkbox" ${draft.showPhoto?'checked':''} onchange="setSheetDesignerOption('showPhoto',this.checked)"> Photo</label>
+        </div>
+        <h2>Ordre des blocs</h2>
+        <ol class="sheet-block-order" ondragstart="startSheetDrag(event)" ondragover="overSheetBlock(event)" ondrop="dropSheetBlock(event)" ondragend="endSheetDrag()">
+          ${draft.blocks.map((item,index)=>`<li draggable="true" data-sheet-block="${item.id}" aria-current="${item.id===block.id}">
+            <i class="fa-solid fa-grip-vertical text-slate-500" aria-hidden="true"></i>
+            <button type="button" id="sheetBlockTitle-${item.id}" class="sheet-block-select" onclick="selectSheetBlock('${item.id}')">${esc(item.title)}${item.visible?'':' (masqué)'}</button>
+            <button type="button" class="sheet-move" aria-label="Monter le bloc ${esc(item.title)}" ${index===0?'disabled':''} onclick="moveSheetBlock('${item.id}',${index-1})">↑</button>
+            <button type="button" class="sheet-move" aria-label="Descendre le bloc ${esc(item.title)}" ${index===draft.blocks.length-1?'disabled':''} onclick="moveSheetBlock('${item.id}',${index+1})">↓</button>
+          </li>`).join('')}
+        </ol>
+        <h2>Bloc sélectionné</h2>
+        <div class="sheet-designer-options">
+          <label class="wide">Titre<input class="field" maxlength="70" value="${esc(block.title)}" oninput="setSheetBlockOption('title',this.value)"></label>
+          <label>Largeur<select class="field" onchange="setSheetBlockOption('width',this.value)">
+            <option value="full" ${block.width==='full'?'selected':''}>Pleine largeur</option>
+            <option value="half" ${block.width==='half'?'selected':''}>Demi-largeur</option>
+          </select></label>
+          <label>Couleur<select class="field" onchange="setSheetBlockOption('tone',this.value)">
+            <option value="banner" ${block.tone==='banner'?'selected':''}>Bandeau</option>
+            <option value="accent" ${block.tone==='accent'?'selected':''}>Accent</option>
+          </select></label>
+          <label class="wide"><input type="checkbox" ${block.visible?'checked':''} onchange="setSheetBlockOption('visible',this.checked)"> Afficher le bloc</label>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-3">
+          ${btn('Réinitialiser','resetSheetDraft()','rotate-left',false)}
+          <button id="sheetDesignerSave" class="primary rounded-md px-3 py-2 text-sm font-semibold" type="button" onclick="saveSheetDesigner()">Enregistrer le modèle</button>
+        </div>
+        <p id="sheetDesignerStatus" class="sheet-designer-status" role="status"></p>
+      </section>
+      <section class="sheet-designer-preview">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2>Aperçu</h2><span id="sheetPreviewFormat" class="text-xs text-slate-500"></span>
+        </div>
+        <div id="sheetDesignerCanvas" onclick="selectSheetBlockFromCanvas(event)" ondragstart="startSheetDrag(event)" ondragover="overSheetBlock(event)" ondrop="dropSheetBlock(event)" ondragend="endSheetDrag()"></div>
+        <p class="mt-2 text-xs text-slate-500">Données d’exemple. Glissez les blocs pour modifier leur ordre.</p>
+      </section>
+    </div>`;
+  $('sheetDesignerSave').disabled=settingsBusy;
+  updateSheetDesignerPreview();
+}
+function updateSheetDesignerPreview(){
+  const template=currentSheetDraft();
+  const example={matricule:sheetDesignerType==='eleves'?'EL-EXEMPLE':'EMP-EXEMPLE'};
+  const values=sheetDesignerType==='employes'?{...sheetExample,naissance:'1993-05-18'}:sheetExample;
+  const sheet=personSheetData(sheetDesignerType,example,template,values);
+  $('sheetDesignerCanvas').innerHTML=personSheetMarkup(sheet,'Camille Mbuyi',{editing:true,selected:sheetDesignerSelection});
+  prepareSheetFont(template.font);
+  $('sheetPreviewFormat').textContent=template.format.toUpperCase()+' · '+(template.orientation==='portrait'?'Portrait':'Paysage');
+}
+function setSheetDesignerOption(key,value){
+  if(key==='type'){
+    if(!Object.hasOwn(personSheetSections,value))return;
+    sheetDesignerType=value;
+    sheetDesignerSelection='identity';
+    renderSheetDesigner();
+    return;
+  }
+  const draft=currentSheetDraft();
+  draft[key]=key==='fontSize'?Number(value):value;
+  sheetDrafts[sheetDesignerType]=personSheetTemplate(sheetDesignerType,draft);
+  updateSheetDesignerPreview();
+  $('sheetDesignerStatus').textContent='Modifications à enregistrer.';
+}
+function selectSheetBlock(id){
+  sheetDesignerSelection=id;
+  renderSheetDesigner();
+}
+function selectSheetBlockFromCanvas(event){
+  const block=event.target.closest('[data-sheet-block]');
+  if(block)selectSheetBlock(block.dataset.sheetBlock);
+}
+function setSheetBlockOption(key,value){
+  const draft=currentSheetDraft();
+  const block=draft.blocks.find(item=>item.id===sheetDesignerSelection);
+  if(!block)return;
+  block[key]=value;
+  sheetDrafts[sheetDesignerType]=personSheetTemplate(sheetDesignerType,draft);
+  if(key==='title'){
+    const updated=currentSheetDraft().blocks.find(item=>item.id===block.id);
+    $('sheetBlockTitle-'+block.id).textContent=updated.title+(updated.visible?'':' (masqué)');
+    updateSheetDesignerPreview();
+  }else{
+    renderSheetDesigner();
+  }
+  $('sheetDesignerStatus').textContent='Modifications à enregistrer.';
+}
+function moveSheetBlock(id,destination){
+  const blocks=currentSheetDraft().blocks;
+  const source=blocks.findIndex(block=>block.id===id);
+  if(source<0||destination<0||destination>=blocks.length||source===destination)return;
+  const [block]=blocks.splice(source,1);
+  blocks.splice(destination,0,block);
+  sheetDesignerSelection=id;
+  renderSheetDesigner();
+  $('sheetDesignerStatus').textContent='Modifications à enregistrer.';
+}
+function startSheetDrag(event){
+  const block=event.target.closest('[data-sheet-block]');
+  if(!block)return;
+  sheetDragSource=block.dataset.sheetBlock;
+  event.dataTransfer.effectAllowed='move';
+  event.dataTransfer.setData('text/plain',sheetDragSource);
+}
+function overSheetBlock(event){
+  const target=event.target.closest('[data-sheet-block]');
+  if(!sheetDragSource||!target||target.dataset.sheetBlock===sheetDragSource)return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect='move';
+  const previous=document.querySelector('.sheet-drop-target');
+  if(previous!==target){
+    previous?.classList.remove('sheet-drop-target');
+    target.classList.add('sheet-drop-target');
+  }
+}
+function endSheetDrag(){
+  sheetDragSource='';
+  document.querySelector('.sheet-drop-target')?.classList.remove('sheet-drop-target');
+}
+function dropSheetBlock(event){
+  const target=event.target.closest('[data-sheet-block]');
+  if(!target||!sheetDragSource)return;
+  event.preventDefault();
+  const id=sheetDragSource;
+  const destination=currentSheetDraft().blocks.findIndex(block=>block.id===target.dataset.sheetBlock);
+  endSheetDrag();
+  moveSheetBlock(id,destination);
+}
+function resetSheetDraft(){
+  sheetDrafts[sheetDesignerType]=defaultSheetTemplate(sheetDesignerType);
+  sheetDesignerSelection='identity';
+  renderSheetDesigner();
+  $('sheetDesignerStatus').textContent='Modèle initial chargé. Enregistrez pour l’appliquer.';
+}
+async function saveSheetDesigner(){
+  if(settingsBusy)return;
+  const key=sheetDesignerType,previous=settings;
+  const model=personSheetTemplate(key,currentSheetDraft());
+  settings={...previous,personSheetTemplates:{...previous.personSheetTemplates,[key]:model}};
+  settingsBusy=true;
+  $('sheetDesignerSave').disabled=true;
+  try{
+    await persist();
+    if(route==='modeles_fiches'&&sheetDesignerType===key)$('sheetDesignerStatus').textContent='Modèle enregistré.';
+    notify('Modèle enregistré.');
+  }catch(error){
+    settings=previous;
+    notify(error.message||'Impossible d’enregistrer le modèle.');
+  }finally{
+    settingsBusy=false;
+    const button=$('sheetDesignerSave');
+    if(button)button.disabled=false;
+    syncSchoolLogoControls();
+  }
+}
+function validHolidayDate(value){
+  if(typeof value!=='string'||!/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(value))return false;
+  const date=new Date(value+'T00:00:00Z');
+  return !Number.isNaN(date.getTime())&&date.toISOString().slice(0,10)===value;
+}
+function schoolHolidays(){
+  if(!Array.isArray(settings.holidays))return [];
+  return settings.holidays.filter(entry=>validHolidayDate(entry?.date)&&typeof entry.label==='string'&&entry.label.trim());
+}
+function holidayDisplayDate(date){
+  return date.split('-').reverse().join('/');
+}
+function schoolHolidayList(){
+  const holidays=schoolHolidays().sort((a,b)=>a.date.localeCompare(b.date));
+  if(!holidays.length)return '<li>Aucun jour férié ajouté.</li>';
+  return holidays.map(({date,label})=>`<li>
+    <time datetime="${date}">${holidayDisplayDate(date)}</time><span>${esc(label)}</span>
+    <button type="button" aria-label="Retirer le jour férié du ${holidayDisplayDate(date)}" onclick="removeSchoolHoliday('${date}')">Retirer</button>
+  </li>`).join('');
+}
+function schoolHolidaySettings(){
+  return `<section id="settingsHolidays" class="panel settings-holidays" aria-labelledby="holidayHeading">
+    <h2 id="holidayHeading">Jours fériés</h2>
+    <form class="holiday-form" onsubmit="addSchoolHoliday(event)">
+      <label>Date<input id="holidayDate" type="date" name="holidayDate" class="field" required></label>
+      <label>Nom du jour férié<input type="text" name="holidayName" class="field" maxlength="70" required></label>
+      <button type="submit" class="primary rounded-md font-semibold">Ajouter</button>
+    </form>
+    <ul id="schoolHolidayList" class="holiday-list">${schoolHolidayList()}</ul>
+    <p id="schoolHolidayStatus" class="holiday-status" role="status"></p>
+  </section>`;
+}
+function openHolidaySettings(){
+  go('settings');
+  $('settingsHolidays').scrollIntoView({block:'start'});
+  $('holidayDate').focus({preventScroll:true});
+}
+async function saveSchoolHolidays(next,message){
+  if(settingsBusy)return false;
+  const previous=settings.holidays;
+  settingsBusy=true;
+  settings.holidays=next;
+  syncSchoolLogoControls();
+  try{
+    await persist();
+    if($('schoolHolidayList'))$('schoolHolidayList').innerHTML=schoolHolidayList();
+    if($('schoolHolidayStatus'))$('schoolHolidayStatus').textContent=message;
+    if(attendanceModules[route]&&attendanceView==='matrix')renderAttendanceGrid();
+    return true;
+  }catch(error){
+    settings.holidays=previous;
+    if($('schoolHolidayList'))$('schoolHolidayList').innerHTML=schoolHolidayList();
+    const status=$('schoolHolidayStatus');
+    if(status)status.textContent=error.message||'Impossible d’enregistrer les jours fériés.';
+    if(attendanceModules[route]&&attendanceView==='matrix')renderAttendanceGrid();
+    return false;
+  }finally{
+    settingsBusy=false;
+    syncSchoolLogoControls();
+  }
+}
+async function addSchoolHoliday(event){
+  event.preventDefault();
+  const form=event.target;
+  const date=form.elements.holidayDate.value;
+  const label=form.elements.holidayName.value.trim();
+  if(!validHolidayDate(date)||!label){
+    $('schoolHolidayStatus').textContent='Indiquez une date valide et un nom.';
+    return;
+  }
+  const holidays=schoolHolidays();
+  if(holidays.some(entry=>entry.date===date)){
+    $('schoolHolidayStatus').textContent='Un jour férié existe déjà à cette date.';
+    return;
+  }
+  if(await saveSchoolHolidays([...holidays,{date,label}],'Jour férié ajouté.'))form.reset();
+}
+function removeSchoolHoliday(date){
+  const current=schoolHolidays();
+  const next=current.filter(entry=>entry.date!==date);
+  if(next.length<current.length)return saveSchoolHolidays(next,'Jour férié retiré.');
+}
+function renderSettings(){
+  const fields=[
+    F('school','Nom de l’établissement'),F('address','Adresse'),F('email','Email','email'),
+    F('phone','Téléphone'),F('director','Directeur'),F('year','Année scolaire'),
+    N('rate','CDF pour 1 USD'),H('start','Heure d’arrivée'),H('end','Heure de départ'),
+    N('threshold','Seuil de réussite (%)')
+  ];
+  const colors=[
+    ['primary','Couleur principale'],['secondary','Couleur secondaire'],
+    ['accent','Accent et boutons'],['background','Arrière-plan']
+  ];
+  $('content').innerHTML=`<h1 class="sr-only">Paramètres</h1>
+    <form id="settingsForm" class="panel" onsubmit="saveSettings(event)">
+      <div class="settings-grid">
+        <section class="settings-section" aria-labelledby="settingsGeneral">
+          <h2 id="settingsGeneral">Informations générales</h2>
+          <div class="settings-fields">${fields.map(field=>formField(field,settings)).join('')}</div>
+        </section>
+        <section class="settings-section" aria-labelledby="settingsAppearance">
+          <h2 id="settingsAppearance">Apparence</h2>
+          <div class="settings-colors">${colors.map(([key,label])=>`
+            <div class="settings-color">
+              <label for="settings-color-${key}">${label}</label>
+              <div class="settings-color-inputs">
+                <input type="color" class="settings-swatch" aria-label="Choisir la couleur – ${label}" value="${esc(settings[key])}" oninput="previewSettingColor(this,'${key}',this.nextElementSibling)">
+                <input id="settings-color-${key}" class="field" name="${key}" value="${esc(settings[key])}" pattern="#[0-9a-fA-F]{6}" maxlength="7" oninput="previewSettingColor(this,'${key}',this.previousElementSibling)">
+              </div>
+            </div>`).join('')}
+          </div>
+          <div class="settings-logo">
+            <div class="settings-logo-preview">
+              <img id="settingsLogoPreview" alt="Aperçu du logo" hidden>
+              <i id="settingsLogoIcon" class="fa-solid fa-image" aria-hidden="true"></i>
+            </div>
+            <div>
+              <label for="settingsLogoFile">Logo de l’établissement</label>
+              <input id="settingsLogoFile" class="field" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="settingsLogoHelp" onchange="stageSchoolLogo(this)">
+              <div class="flex flex-wrap items-center justify-between gap-x-2">
+                <small id="settingsLogoHelp" class="text-slate-500">PNG, JPG ou WebP, 2 Mo maximum</small>
+                <button id="settingsLogoRemove" type="button" onclick="removeSchoolLogo()">Retirer le logo</button>
+              </div>
+              <p id="settingsLogoStatus" class="settings-logo-status" role="status"></p>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="settings-actions">
+        ${btn('Réinitialiser les couleurs','resetColors()','rotate-left',false)}
+        <button type="submit" class="primary rounded-md font-semibold">Enregistrer</button>
+      </div>
+    </form>
+    ${schoolHolidaySettings()}
+    <section class="panel settings-demo" aria-labelledby="settingsSheetModels">
+      <div><h2 id="settingsSheetModels">Modèles des fiches de renseignements</h2>
+        <p class="text-xs text-slate-500">Personnalisez la mise en page des fiches Élève et Employé.</p></div>
+      ${btn('Ouvrir l’éditeur',`go('modeles_fiches')`,'pen-ruler',false)}
+    </section>
+    ${remote?'':`
+      <section class="panel settings-demo" aria-labelledby="settingsDemo">
+        <div>
+          <h2 id="settingsDemo">Données de démonstration</h2>
+          <p class="text-xs text-slate-500">Stockage local IndexedDB. Ne pas utiliser de données personnelles réelles.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          ${btn('Sauvegarde JSON','backup()','download',false)}
+          ${btn('Réinitialiser la démo','resetDemo()','trash',false)}
+        </div>
+      </section>`}`;
+  syncSchoolLogoControls();
+}
+function previewSettingColor(input,key,pairedInput){
+  if(/^#[0-9a-f]{6}$/i.test(input.value)){
+    pairedInput.value=input.value;
+    document.documentElement.style.setProperty('--'+key,input.value);
+  }
+}
+function schoolLogoSource(value){
+  return typeof value==='string'&&/^data:image\/(png|jpeg|webp);base64,/.test(value)?value:'';
+}
+function displaySchoolLogo(image,fallback,value){
+  const source=schoolLogoSource(value);
+  image.hidden=!source;
+  fallback.hidden=Boolean(source);
+  if(source){
+    if(image.getAttribute('src')!==source)image.src=source;
+  }else{
+    image.removeAttribute('src');
+  }
+}
+let settingsBusy=false;
+function updateBrandLogo(){
+  const image=$('brandLogo');
+  image.alt=settings.school;
+  displaySchoolLogo(image,$('brandIcon'),settings.logo);
+  const mobileImage=$('mobileBrandLogo');
+  mobileImage.alt=settings.school;
+  displaySchoolLogo(mobileImage,$('mobileBrandIcon'),settings.logo);
+}
+function syncSchoolLogoControls(){
+  const form=$('settingsForm');
+  if(!form)return;
+  displaySchoolLogo($('settingsLogoPreview'),$('settingsLogoIcon'),settings.logo);
+  $('settingsLogoFile').disabled=settingsBusy;
+  $('settingsLogoRemove').disabled=settingsBusy||!schoolLogoSource(settings.logo);
+  form.querySelector('button[type="submit"]').disabled=settingsBusy;
+}
+function showSchoolLogoStatus(message){
+  const status=$('settingsLogoStatus');
+  if(status)status.textContent=message;
+}
+async function readSchoolLogo(file){
+  try{
+    const url=await new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result);
+      reader.onerror=()=>reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+    if(!schoolLogoSource(url))throw Error();
+    const preview=new Image();
+    preview.src=url;
+    await preview.decode();
+    return url;
+  }catch{
+    throw Error('Impossible de lire cette image.');
+  }
+}
+async function changeSchoolLogo(loadLogo,message){
+  if(settingsBusy)return;
+  const previous=settings.logo;
+  settingsBusy=true;
+  syncSchoolLogoControls();
+  showSchoolLogoStatus('Mise à jour du logo…');
+  try{
+    settings.logo=await loadLogo();
+    updateBrandLogo();
+    syncSchoolLogoControls();
+    await persist();
+    showSchoolLogoStatus(message);
+  }catch(error){
+    settings.logo=previous;
+    updateBrandLogo();
+    showSchoolLogoStatus(error.message||'Impossible de mettre à jour le logo.');
+  }finally{
+    settingsBusy=false;
+    const input=$('settingsLogoFile');
+    if(input)input.value='';
+    syncSchoolLogoControls();
+  }
+}
+function stageSchoolLogo(input){
+  const file=input.files[0];
+  if(!file)return;
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||!file.size||file.size>2_000_000){
+    showSchoolLogoStatus('Choisissez une image PNG, JPG ou WebP de 2 Mo maximum.');
+    input.value='';
+    return;
+  }
+  return changeSchoolLogo(()=>readSchoolLogo(file),'Logo enregistré.');
+}
+function removeSchoolLogo(){
+  return changeSchoolLogo(()=>'','Logo retiré.');
+}
+async function saveSettings(event){
+  event.preventDefault();
+  if(settingsBusy)return;
+  const previous=settings;
+  settings={...previous,...Object.fromEntries(new FormData(event.target))};
+  settingsBusy=true;
+  syncSchoolLogoControls();
+  try{
+    await persist();
+  }catch(error){
+    settings=previous;
+    notify(error.message||'Impossible d’enregistrer les paramètres.');
+    return;
+  }finally{
+    settingsBusy=false;
+    syncSchoolLogoControls();
+  }
+  theme();
+  draw();
+  notify('Paramètres enregistrés.');
+}
+async function resetColors(){if(settingsBusy)return;for(let k of ['primary','secondary','accent','background'])settings[k]=defaults[k];await persist();theme();draw()}function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({state,settings},null,2)],{type:'application/json'}));a.download='edupilot-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function seed(){let y=settings.year;let add=(k,id,x)=>{(state[k]??=[]).push({id,year:y,...x})};add('employes','emp-demo-1',{matricule:'EMP-0001',nom:'Mbuyi',prenom:'Daniel',fonction:'Enseignant',departement:'Pédagogie',telephone:'',sexe:'M',salaire:300,statut:'Actif'});add('employes','emp-demo-2',{matricule:'EMP-0002',nom:'Kabasele',prenom:'Sarah',fonction:'Comptable',departement:'Finances',sexe:'F',salaire:350,statut:'Actif'});add('classes','cl-demo-1',{nom:'6e primaire A',niveau:'Primaire',capacite:35,titulaire:'emp-demo-1'});add('classes','cl-demo-2',{nom:'5e primaire A',niveau:'Primaire',capacite:35});for(let [i,n,p,s,c] of [[1,'Kalala','Amina','F',1],[2,'Mwamba','David','M',1],[3,'Ilunga','Grace','F',2],[4,'Tshibangu','Samuel','M',2],[5,'Lukusa','Esther','F',1]])add('eleves','el-demo-'+i,{matricule:'EL-000'+i,nom:n,prenom:p,sexe:s,classe:'cl-demo-'+c,statut:'Actif'});add('frais_scolaires','fee-demo-1',{nom:'Minerval annuel',classe:'cl-demo-1',montant:600,echeance:'2027-06-30'});add('frais_scolaires','fee-demo-2',{nom:'Minerval annuel',classe:'cl-demo-2',montant:500,echeance:'2027-06-30'});add('paiements','pay-demo-1',{numero:'REC-0001',eleve:'el-demo-1',frais:'fee-demo-1',montant:350,devise:'USD',taux:2800,date:today(),mode:'Espèces'});add('matieres','mat-demo-1',{nom:'Mathématiques',coefficient:2,volume:5});add('evenements','evt-demo-1',{nom:'Réunion pédagogique',date:'2026-12-10',type:'Réunion'});add('notifications','notif-demo-1',{nom:'Bienvenue dans EduPilot',description:'Données fictives de démonstration.',date:today(),statut:'Non lue'})}
+function localOpen(){return new Promise((resolve,reject)=>{let r=indexedDB.open('EduPilotDemoV1',1);r.onupgradeneeded=()=>r.result.createObjectStore('store');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}function localGet(){return new Promise((resolve,reject)=>{let r=db.transaction('store').objectStore('store').get('data');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}async function persist(){if(remote){let {error}=await client.from('school_settings').upsert({id:1,data:settings});if(error)throw error;return}await new Promise((resolve,reject)=>{let tx=db.transaction('store','readwrite');tx.objectStore('store').put({state,settings},'data');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}async function put(k,r,{keepPosition=false}={}){if(remote){let {error}=await client.from('school_records').upsert({id:r.id,module:k,school_year:r.year,payload:r,archived:!!r.archived});if(error)throw error}let old=all(k),prev=state[k];const index=keepPosition?old.findIndex(x=>x.id===r.id):-1;state[k]=index>=0?old.map((item,i)=>i===index?r:item):[...old.filter(x=>x.id!==r.id),r];if(!remote)try{await persist()}catch(e){state[k]=prev;throw e}}async function log(k,action,detail){await put('journal',{id:uid(),year:settings.year,date:new Date().toISOString(),module:k,action,detail})}async function resetDemo(){if(!confirm('Supprimer les données locales et restaurer les exemples ?'))return;state={};settings={...defaults};seed();await persist();theme();draw();notify('Démonstration réinitialisée.')}async function signOut(){await client.auth.signOut();location.reload()}function login(){ $('app').classList.add('hidden');$('login').classList.remove('hidden');$('login').innerHTML=`<form class="panel p-8 w-full max-w-md" onsubmit="connect(event)"><h1 class="text-2xl font-bold mb-5">Connexion EduPilot</h1><label>Email<input name="email" type="email" class="field mt-1 mb-4" required></label><label>Mot de passe<input name="password" type="password" class="field mt-1 mb-4" required></label><button class="primary rounded-lg w-full p-3">Se connecter</button><p id="loginError" class="text-red-600 text-sm mt-3"></p></form>`}async function connect(e){e.preventDefault();let f=new FormData(e.target);let {error}=await client.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error)$('loginError').textContent=error.message;else location.reload()}async function boot(){try{if(remote){client=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);let {data}=await client.auth.getSession();if(!data.session){login();return}let {data:records,error}=await client.from('school_records').select('*');if(error)throw error;for(let r of records)(state[r.module]??=[]).push(r.payload);let {data:cfg,error:ce}=await client.from('school_settings').select('data').eq('id',1).maybeSingle();if(ce)throw ce;settings={...defaults,...cfg?.data};$('mode').textContent='SUPABASE · PILOTE ADMIN';$('logout').classList.remove('hidden')}else{db=await localOpen();let saved=await localGet();if(saved){state=saved.state;settings={...defaults,...saved.settings}}else{seed();await persist()}}updateDefaultPalette();if(localStorage.getItem('edu-dark')==='1')document.body.classList.add('dark');theme();restoreNavigation();draw()}catch(e){$('content').textContent='Erreur de démarrage : '+e.message}}boot();
+</script></body></html>

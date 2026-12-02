@@ -1,0 +1,5 @@
+Tests exécutés :
+- Syntaxe JavaScript : node --check, succès.
+- Tests métier isolés dans Node VM : données initiales, total frais attendus (2800 USD), encaissements (350 USD), salaire net (310 USD), détection conflit horaire, refus du trop-perçu et conversion CDF/USD : succès.
+- Tentatives de démarrage Chromium : bloquées par la politique du navigateur (ERR_BLOCKED_BY_ADMINISTRATOR). Aucun test de navigation, de rendu graphique, de persistance IndexedDB, de caméra ni d'export PDF/Excel validé en navigateur.
+- Supabase : script fourni, non exécuté contre un projet réel. RLS et authentification à valider.
